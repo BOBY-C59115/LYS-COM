@@ -30,17 +30,19 @@ canvas{width:100%;border-radius:10px;display:block;background:#000}#slides{grid-
 <div class="card">
  <label>Participants (facultatif — seuls les champs remplis s'affichent)</label>
  <div class="r5"><input id="nR" type="number" min="0" placeholder="🔵 Route"><input id="nV" type="number" min="0" placeholder="🟢 VTT"><input id="nG" type="number" min="0" placeholder="🟠 Gravel"><input id="nM" type="number" min="0" placeholder="🥾 Marche"><input id="nT" type="number" min="0" placeholder="👥 Total"></div>
+ <label>Palette de couleurs</label><select id="pal"><option value="bleu">Bleu doux (pastel)</option><option value="sauge">Sauge (pastel)</option><option value="vif">Intense (ancienne version)</option></select>
  <div class="r2"><div><label>Contact (en bas du visuel)</label><input id="ct" placeholder="Écrivez-nous en message privé sur notre page Facebook ou Instagram"></div><div><label>Photos (facultatif, plusieurs possibles)</label><input id="ph" type="file" accept="image/*" multiple></div></div>
 </div>
 
 <div class="card"><div class="seg" style="margin-bottom:10px"><button id="p-one" class="on" onclick="setPub('one')">🖼️ Image unique</button><button id="p-car" onclick="setPub('car')">🎠 Carrousel Instagram</button></div>
- <canvas id="cv"></canvas><div id="slides" style="display:none"></div><div class="st" id="cst"></div>
- <div class="act"><button onclick="dl()" id="bdl">⬇️ Télécharger l'image</button><button onclick="sh()">📤 Partager</button></div>
+ <canvas id="cv"></canvas><div id="slides" style="display:none"></div><div class="st" id="cst"></div><div class="st" id="chk"></div>
+ <div class="act"><button onclick="openPv()" style="flex-basis:100%">🔍 Aperçu avant publication (plein écran + contrôle)</button><button onclick="dl()" id="bdl">⬇️ Télécharger l'image</button><button onclick="sh()">📤 Partager</button></div>
  <label>Légende (modifiable)</label><textarea id="cap"></textarea>
  <div class="act"><button onclick="cp()">📋 Copier la légende</button><button class="s" onclick="mk(true)">🎲 Autre formulation</button></div>
  <div class="st">Astuce : publie via Meta Business Suite pour programmer Facebook + Instagram à l'avance. Pense à vérifier le droit à l'image des personnes photographiées.</div>
 </div>
 </div>
+<div id="pv" style="display:none;position:fixed;inset:0;z-index:50;background:#060c1a;overflow:auto;padding:12px"></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -62,7 +64,12 @@ const URL_FB='https://www.facebook.com/LysCycloleclub',URL_IG='https://www.insta
 const TAGS='#LysCyclo #LysLezLannoy #Cyclotourisme #VTT #Route #Gravel';
 const CT0='Écrivez-nous en message privé sur notre page Facebook ou Instagram';
 const WMO=c=>c===0?['☀️','Ciel dégagé']:c<=2?['🌤️','Éclaircies']:c===3?['☁️','Ciel couvert']:c<=48?['🌫️','Brouillard']:c<=57?['🌦️','Bruine']:c<=67?['🌧️','Pluie']:c<=77?['❄️','Neige']:c<=82?['🌦️','Averses']:c<=86?['❄️','Averses de neige']:['⛈️','Orages'];
-let WX=null;
+let WX=null,WARN=[];
+const PALS={
+ bleu:{g0:'#34517c',g1:'#7898c6',ovc:'40,60,94',t:'#f6f9fd',sub:'#dbe6f3',card:'rgba(255,255,255,.14)',chip:'rgba(255,255,255,.18)',chipW:'rgba(255,255,255,.2)',acc:'#f1e2c2',dc:{Route:'#a9d0f7',VTT:'#b2e6c6',Gravel:'#f8d3a6',Marche:'#e6d2bb'}},
+ sauge:{g0:'#3f5f52',g1:'#80a594',ovc:'44,66,58',t:'#f7faf7',sub:'#dde9e1',card:'rgba(255,255,255,.14)',chip:'rgba(255,255,255,.18)',chipW:'rgba(255,255,255,.2)',acc:'#f1e6c8',dc:{Route:'#a9d0f7',VTT:'#b2e6c6',Gravel:'#f8d3a6',Marche:'#e6d2bb'}},
+ vif:{g0:'#0b1d3a',g1:'#0a52c2',ovc:'11,29,58',t:'#fff',sub:'#cfe0ff',card:'rgba(255,255,255,.1)',chip:'rgba(255,255,255,.14)',chipW:'rgba(247,186,0,.22)',acc:'#F7BA00',dc:{Route:'#4aa3ff',VTT:'#3ddc84',Gravel:'#ff9f1c',Marche:'#d9b38c'}}};
+const P=()=>PALS[$('pal').value]||PALS.bleu;
 let EV=[],SEL=new Set(),mode='ann',variant=0,bg=null,logoImg=null,pub='one',PH=[];
 const iso=d=>d.toLocaleDateString('sv-SE'),fh=s=>s?String(s).replace(/^0/,'').replace(':','h'):'';
 const arr=x=>x?(Array.isArray(x)?x:Object.values(x)):[];
@@ -111,57 +118,58 @@ window.mk=(re)=>{
   if(mode==='ann'){t+='\n📅 '+dateTxt()+'\n';B.forEach(b=>{t+='\n'+(b.ext?'🏅 ':'📍 ')+b.nom+(b.ext&&b.org?' (organisé par '+b.org+')':'')+'\n';b.rows.forEach(r=>{t+=`${DC[r.d][1]==='VTT'?'🟢':r.d==='Route'?'🔵':r.d==='Gravel'?'🟠':'🥾'} ${r.d}${r.km?' '+r.km+' km':''} — RDV ${r.h||'à confirmer'}${r.l?' · '+r.l:''}\n`});if(!b.rows.length)t+=`RDV ${b.h||''} · ${b.l}\n`;if(b.insc)t+='👉 Infos / inscription : '+b.insc+'\n';else if(b.fb)t+='🔗 '+b.fb+'\n'});}
   if(wxOn()){const w=WMO(WX.code),tp=wxTip();t+=`\n${w[0]} Météo prévue : ${w[1].toLowerCase()}, ${WX.tmax}°/${WX.tmin}°, vent ${WX.wind} km/h, pluie ${WX.rain} %${tp?'\n'+tp:''}\n`}
   if(S.length)t+='\n'+S.map(s=>s.ic+' '+s.t).join('\n')+'\n';
-  t+=['\n💬 Envie d\'essayer ? Venez comme vous êtes, à votre rythme, on vous accueille avec le sourire !','\n💬 Une question ? Un premier essai ? Un petit message et on s\'occupe du reste. Venez comme vous êtes !','\n💬 Rejoignez-nous pour une sortie d\'essai : à votre rythme, dans la bonne humeur !'][v%3];
+  t+=['\n💬 Envie d\'essayer ? À votre rythme, on vous accueille avec le sourire !','\n💬 Une question ? Un premier essai ? Un petit message et on s\'occupe du reste !','\n💬 Rejoignez-nous pour une sortie d\'essai : à votre rythme, dans la bonne humeur !'][v%3];
   t+='\n📩 '+($('ct').value||CT0)+' :\n👍 Facebook : '+URL_FB+'\n📸 Instagram : '+URL_IG;
   $('cap').value=t+'\n\n'+TAGS;draw();
 };
 
 // ── Visuel (canvas) ──
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
-function fit(c,t,w){while(t.length>3&&c.measureText(t).width>w)t=t.slice(0,-2);return t}
+function fit(c,t,w){const o=t;while(t.length>3&&c.measureText(t).width>w)t=t.slice(0,-2);if(t!==o){t=t.trim()+'…';WARN.push('Texte raccourci : « '+o.slice(0,45)+(o.length>45?'…':'')+' »')}return t}
 async function draw(){
-  if(pub==='car')return drawCar();
+  WARN=[];if(pub==='car')return drawCar();
   $('cv').style.display='block';$('slides').style.display='none';$('cst').textContent='';$('bdl').textContent='⬇️ Télécharger l\'image';
   const [W,H]=FM[$('fmt').value],cv=$('cv'),c=cv.getContext('2d');cv.width=W;cv.height=H;
   if(!logoImg)logoImg=await loadImg(LOGO);
   const B=sel(),S=stats(),X=60;
-  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0b1d3a');g.addColorStop(1,'#0a52c2');c.fillStyle=g;c.fillRect(0,0,W,H);
-  if(bg){const k=Math.max(W/bg.width,H/bg.height);c.drawImage(bg,(W-bg.width*k)/2,(H-bg.height*k)/2,bg.width*k,bg.height*k);const o=c.createLinearGradient(0,0,0,H);o.addColorStop(0,'rgba(11,29,58,.88)');o.addColorStop(.5,'rgba(11,29,58,.7)');o.addColorStop(1,'rgba(11,29,58,.9)');c.fillStyle=o;c.fillRect(0,0,W,H)}
+  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,P().g0);g.addColorStop(1,P().g1);c.fillStyle=g;c.fillRect(0,0,W,H);
+  if(bg){const k=Math.max(W/bg.width,H/bg.height);c.drawImage(bg,(W-bg.width*k)/2,(H-bg.height*k)/2,bg.width*k,bg.height*k);const o=c.createLinearGradient(0,0,0,H);o.addColorStop(0,`rgba(${P().ovc},.88)`);o.addColorStop(.5,`rgba(${P().ovc},.7)`);o.addColorStop(1,`rgba(${P().ovc},.9)`);c.fillStyle=o;c.fillRect(0,0,W,H)}
   // logo teinté or
   if(logoImg){const lw=320,lh=lw*logoImg.height/logoImg.width,o=document.createElement('canvas');o.width=lw;o.height=lh;const x=o.getContext('2d');x.drawImage(logoImg,0,0,lw,lh);x.globalCompositeOperation='source-in';x.fillStyle='#F7BA00';x.fillRect(0,0,lw,lh);c.drawImage(o,X,50)}
   let y=50+Math.round(320*(logoImg?logoImg.height/logoImg.width:.54))+75;c.textBaseline='alphabetic';
   c.fillStyle='#F7BA00';c.font='700 34px system-ui,sans-serif';c.fillText(dateTxt().toUpperCase(),X,y);
-  c.fillStyle='#fff';c.font='800 '+(H>1500?96:80)+'px system-ui,sans-serif';c.fillText(mode==='ann'?'Au programme !':'Merci à tous !',X,y+90);y+=130;
-  const chips=(L,bgc)=>{c.font='700 34px system-ui,sans-serif';let x=X;L.forEach(s=>{const w=c.measureText(s).width+36;if(x+w>W-X){x=X;y+=64}c.fillStyle=bgc;rr(c,x,y,w,50,25);c.fill();c.fillStyle='#fff';c.fillText(s,x+18,y+36);x+=w+12});y+=76};
-  if(wxOn())chips([WMO(WX.code)[0]+' '+WX.tmax+'°/'+WX.tmin+'°','💨 '+WX.wind+' km/h','🌧 '+WX.rain+' %'],'rgba(247,186,0,.22)');
-  if(S.length)chips(S.map(s=>s.ic+' '+s.t),'rgba(255,255,255,.14)');
+  c.fillStyle=P().t;c.font='800 '+(H>1500?96:80)+'px system-ui,sans-serif';c.fillText(mode==='ann'?'Au programme !':'Merci à tous !',X,y+90);y+=130;
+  const chips=(L,bgc)=>{c.font='700 34px system-ui,sans-serif';let x=X;L.forEach(s=>{const w=c.measureText(s).width+36;if(x+w>W-X){x=X;y+=64}c.fillStyle=bgc;rr(c,x,y,w,50,25);c.fill();c.fillStyle=P().t;c.fillText(s,x+18,y+36);x+=w+12});y+=76};
+  if(wxOn())chips([WMO(WX.code)[0]+' '+WX.tmax+'°/'+WX.tmin+'°','💨 '+WX.wind+' km/h','🌧 '+WX.rain+' %'],P().chipW);
+  if(S.length)chips(S.map(s=>s.ic+' '+s.t),P().chip);
   const foot=H-250,avail=foot-y-20,hd=b=>b.ext?1.75:1.35,units=B.reduce((n,b)=>n+hd(b)+Math.max(1,b.rows.length)*1.5+.25,0)||1,s=Math.min(1.25,avail/(units*66)),u=66*s;
   for(const b of B){
     const hh=u*(hd(b)+Math.max(1,b.rows.length)*1.5),imgd=(b.ext&&b.img)?await loadImg(b.img):null,tw=W-2*X-(imgd?190:0)-40;
-    c.fillStyle='rgba(255,255,255,.1)';rr(c,X,y,W-2*X,hh,22);c.fill();
+    c.fillStyle=P().card;rr(c,X,y,W-2*X,hh,22);c.fill();
     if(imgd){const q=Math.min(160,hh-20),k=Math.max(q/imgd.width,q/imgd.height);c.save();rr(c,W-X-q-14,y+10,q,q,14);c.clip();c.drawImage(imgd,W-X-q-14+(q-imgd.width*k)/2,y+10+(q-imgd.height*k)/2,imgd.width*k,imgd.height*k);c.restore()}
-    c.fillStyle='#fff';c.font='800 '+Math.round(44*s)+'px system-ui,sans-serif';c.fillText(fit(c,b.nom,tw),X+26,y+u*.95);
-    if(b.ext){c.fillStyle='#F7BA00';c.font='600 '+Math.round(26*s)+'px system-ui,sans-serif';c.fillText(fit(c,'🏅 '+(b.cat||'Rando')+' · '+(b.org||''),tw),X+26,y+u*1.45)}
+    c.fillStyle=P().t;c.font='800 '+Math.round(44*s)+'px system-ui,sans-serif';c.fillText(fit(c,b.nom,tw),X+26,y+u*.95);
+    if(b.ext){c.fillStyle=P().acc;c.font='600 '+Math.round(26*s)+'px system-ui,sans-serif';c.fillText(fit(c,'🏅 '+(b.cat||'Rando')+' · '+(b.org||''),tw),X+26,y+u*1.45)}
     let ry=y+u*(hd(b)-.05);const rows=b.rows.length?b.rows:[{d:null,km:'',h:b.h,l:b.l}];
-    rows.forEach(r=>{ry+=u*.62;if(r.d){c.fillStyle=DC[r.d][0];c.beginPath();c.arc(X+44,ry-12*s,13*s,0,7);c.fill()}
-      c.fillStyle='#fff';c.font='700 '+Math.round(36*s)+'px system-ui,sans-serif';const nm=r.d?DC[r.d][1]+(r.km?' · '+r.km+' km':''):'RDV';c.fillText(nm,X+72,ry);
-      c.fillStyle='#cfe0ff';c.font='500 '+Math.round(29*s)+'px system-ui,sans-serif';c.fillText(fit(c,'🕗 '+(r.h||'à confirmer')+'   📍 '+r.l,tw-30),X+72,ry+u*.55);ry+=u*.88});
+    rows.forEach(r=>{ry+=u*.62;if(r.d){c.fillStyle=P().dc[r.d];c.beginPath();c.arc(X+44,ry-12*s,13*s,0,7);c.fill()}
+      c.fillStyle=P().t;c.font='700 '+Math.round(36*s)+'px system-ui,sans-serif';const nm=r.d?DC[r.d][1]+(r.km?' · '+r.km+' km':''):'RDV';c.fillText(nm,X+72,ry);
+      c.fillStyle=P().sub;c.font='500 '+Math.round(29*s)+'px system-ui,sans-serif';c.fillText(fit(c,'🕗 '+(r.h||'à confirmer')+'   📍 '+r.l,tw-30),X+72,ry+u*.55);ry+=u*.88});
     y+=hh+16*s;
   }
-  if(!B.length){c.fillStyle='#cfe0ff';c.font='600 34px system-ui,sans-serif';c.fillText('Sélectionne une sortie ci-dessus',X,y+40)}
-  c.fillStyle='#F7BA00';rr(c,X,foot,W-2*X,190,26);c.fill();c.fillStyle='#0b1d3a';c.font='800 38px system-ui,sans-serif';c.fillText('Envie d\'essayer ? Venez comme vous êtes 🚴',X+30,foot+52);
-  c.font='600 29px system-ui,sans-serif';const ln=[];let cur='';($('ct').value||CT0).split(' ').forEach(w=>{if(c.measureText(cur+' '+w).width>W-2*X-60){ln.push(cur);cur=w}else cur=(cur+' '+w).trim()});ln.push(cur);ln.slice(0,2).forEach((l,i)=>c.fillText(l,X+30,foot+96+i*36));
-  c.font='700 25px system-ui,sans-serif';c.fillText('facebook.com/LysCycloleclub  ·  instagram.com/lyscycloleclub',X+30,foot+172);
+  if(!B.length){c.fillStyle=P().sub;c.font='600 34px system-ui,sans-serif';c.fillText('Sélectionne une sortie ci-dessus',X,y+40)}
+  c.fillStyle='rgba(255,255,255,.13)';rr(c,X,foot,W-2*X,190,26);c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=2;c.stroke();c.fillStyle=P().t;c.font='800 38px system-ui,sans-serif';c.fillText('Envie d\'essayer ?',X+30,foot+54);
+  c.font='600 29px system-ui,sans-serif';const ln=[];let cur='';($('ct').value||CT0).split(' ').forEach(w=>{if(c.measureText(cur+' '+w).width>W-2*X-60){ln.push(cur);cur=w}else cur=(cur+' '+w).trim()});ln.push(cur);ln.slice(0,2).forEach((l,i)=>c.fillText(l,X+30,foot+102+i*36));
+  c.font='700 25px system-ui,sans-serif';c.fillStyle=P().sub;c.fillText('facebook.com/LysCycloleclub  ·  instagram.com/lyscycloleclub',X+30,foot+172);
+  showCheck();
 }
 // ── Carrousel Instagram ──
 window.setPub=p=>{pub=p;$('p-one').className=p==='one'?'on':'';$('p-car').className=p==='car'?'on':'';mk()};
 const tint=(im,w,col)=>{const h=w*im.height/im.width,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.drawImage(im,0,0,w,h);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,w,h);return o};
 function cvs(){let f=$('fmt').value;if(f==='h')f='p';const [W,H]=FM[f],k=document.createElement('canvas');k.width=W;k.height=H;return k}
-function back(c,img){const W=c.width,H=c.height,x=c.getContext('2d'),g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0b1d3a');g.addColorStop(1,'#0a52c2');x.fillStyle=g;x.fillRect(0,0,W,H);
-  if(img){const k=Math.max(W/img.width,H/img.height);x.drawImage(img,(W-img.width*k)/2,(H-img.height*k)/2,img.width*k,img.height*k);const o=x.createLinearGradient(0,0,0,H);o.addColorStop(0,'rgba(11,29,58,.85)');o.addColorStop(.55,'rgba(11,29,58,.65)');o.addColorStop(1,'rgba(11,29,58,.9)');x.fillStyle=o;x.fillRect(0,0,W,H)}}
-function row(c,y,L,bgc,sz){const x=c.getContext('2d'),W=c.width;x.font='700 '+(sz||34)+'px system-ui,sans-serif';let px=60;L.forEach(s=>{const w=x.measureText(s).width+36;if(px+w>W-60){px=60;y+=(sz||34)*1.9}x.fillStyle=bgc;x.beginPath();x.roundRect(px,y,w,(sz||34)*1.5,(sz||34)*.75);x.fill();x.fillStyle='#fff';x.fillText(s,px+18,y+(sz||34)*1.08);px+=w+12});return y+(sz||34)*2.2}
-function wrapT(x,t,w,n){const ln=[];let cur='';String(t).split(' ').forEach(a=>{if(x.measureText(cur+' '+a).width>w&&cur){ln.push(cur);cur=a}else cur=(cur+' '+a).trim()});ln.push(cur);return ln.slice(0,n)}
-function pager(c,i,n){const x=c.getContext('2d');for(let k=0;k<n;k++){x.fillStyle=k===i?'#F7BA00':'rgba(255,255,255,.35)';x.beginPath();x.arc(c.width/2+(k-(n-1)/2)*34,c.height-42,k===i?10:7,0,7);x.fill()}}
+function back(c,img){const W=c.width,H=c.height,x=c.getContext('2d'),g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,P().g0);g.addColorStop(1,P().g1);x.fillStyle=g;x.fillRect(0,0,W,H);
+  if(img){const k=Math.max(W/img.width,H/img.height);x.drawImage(img,(W-img.width*k)/2,(H-img.height*k)/2,img.width*k,img.height*k);const o=x.createLinearGradient(0,0,0,H);o.addColorStop(0,`rgba(${P().ovc},.85)`);o.addColorStop(.55,`rgba(${P().ovc},.65)`);o.addColorStop(1,`rgba(${P().ovc},.9)`);x.fillStyle=o;x.fillRect(0,0,W,H)}}
+function row(c,y,L,bgc,sz){const x=c.getContext('2d'),W=c.width;x.font='700 '+(sz||34)+'px system-ui,sans-serif';let px=60;L.forEach(s=>{const w=x.measureText(s).width+36;if(px+w>W-60){px=60;y+=(sz||34)*1.9}x.fillStyle=bgc;x.beginPath();x.roundRect(px,y,w,(sz||34)*1.5,(sz||34)*.75);x.fill();x.fillStyle=P().t;x.fillText(s,px+18,y+(sz||34)*1.08);px+=w+12});return y+(sz||34)*2.2}
+function wrapT(x,t,w,n){const ln=[];let cur='';String(t).split(' ').forEach(a=>{if(x.measureText(cur+' '+a).width>w&&cur){ln.push(cur);cur=a}else cur=(cur+' '+a).trim()});ln.push(cur);if(ln.length>n)WARN.push('Texte coupé : « '+String(t).slice(0,45)+'… »');return ln.slice(0,n)}
+function pager(c,i,n){const x=c.getContext('2d');for(let k=0;k<n;k++){x.fillStyle=k===i?P().t:'rgba(255,255,255,.35)';x.beginPath();x.arc(c.width/2+(k-(n-1)/2)*34,c.height-42,k===i?10:7,0,7);x.fill()}}
 function corner(c,w){if(logoImg)c.getContext('2d').drawImage(tint(logoImg,w,'#F7BA00'),60,50)}
 async function drawCar(){
   $('cv').style.display='none';$('slides').style.display='grid';$('bdl').textContent='⬇️ Télécharger les images';
@@ -170,39 +178,49 @@ async function drawCar(){
   const any=B.reduce((a,b)=>a.concat(b.rows.map(r=>r.d)),[]);
   // 1) couverture
   slides.push(async c=>{const x=c.getContext('2d'),W=c.width,H=c.height;back(c,PH[0]);corner(c,380);let y=50+Math.round(380*(logoImg?logoImg.height/logoImg.width:.54))+90;
-    x.fillStyle='#F7BA00';x.font='700 40px system-ui,sans-serif';x.fillText(dd.toUpperCase(),60,y);x.fillStyle='#fff';x.font='800 104px system-ui,sans-serif';x.fillText(mode==='ann'?'Au programme !':'Merci à tous !',60,y+115);y+=190;
-    if(mode==='ann'){const ds=ord.filter(d=>any.includes(d));if(ds.length)y=row(c,y,ds.map(d=>({Route:'🔵',VTT:'🟢',Gravel:'🟠',Marche:'🥾'}[d])+' '+d),'rgba(255,255,255,.16)',44);if(wxOn())y=row(c,y,[WMO(WX.code)[0]+' '+WX.tmax+'°/'+WX.tmin+'°','💨 '+WX.wind+' km/h','🌧 '+WX.rain+' %'],'rgba(247,186,0,.25)',40)}
-    if(S.length)y=row(c,y,S.map(s=>s.ic+' '+s.t),'rgba(255,255,255,.16)',mode==='ret'?48:40);
-    x.fillStyle='#F7BA00';x.beginPath();x.roundRect(60,H-190,W-120,96,48);x.fill();x.fillStyle='#0b1d3a';x.font='800 40px system-ui,sans-serif';x.fillText(mode==='ann'?'Faites défiler pour le détail ➡️':'Faites défiler pour les photos ➡️',100,H-128)});
+    x.fillStyle='#F7BA00';x.font='700 40px system-ui,sans-serif';x.fillText(dd.toUpperCase(),60,y);x.fillStyle=P().t;x.font='800 104px system-ui,sans-serif';x.fillText(mode==='ann'?'Au programme !':'Merci à tous !',60,y+115);y+=190;
+    if(mode==='ann'){const ds=ord.filter(d=>any.includes(d));if(ds.length)y=row(c,y,ds.map(d=>({Route:'🔵',VTT:'🟢',Gravel:'🟠',Marche:'🥾'}[d])+' '+d),P().chip,44);if(wxOn())y=row(c,y,[WMO(WX.code)[0]+' '+WX.tmax+'°/'+WX.tmin+'°','💨 '+WX.wind+' km/h','🌧 '+WX.rain+' %'],P().chipW,40)}
+    if(S.length)y=row(c,y,S.map(s=>s.ic+' '+s.t),P().chip,mode==='ret'?48:40);
+    x.fillStyle=P().chip;x.beginPath();x.roundRect(60,H-190,W-120,96,48);x.fill();x.fillStyle=P().t;x.font='700 40px system-ui,sans-serif';x.fillText(mode==='ann'?'Faites défiler pour le détail ➡️':'Faites défiler pour les photos ➡️',100,H-128)});
   // 2) une diapo par discipline (annonce)
   if(mode==='ann'){
     for(const d of ord){const it=[];B.forEach(b=>b.rows.filter(r=>r.d===d).forEach(r=>it.push({b,r})));if(!it.length)continue;
-      slides.push(async c=>{const x=c.getContext('2d'),W=c.width,H=c.height;back(c,null);corner(c,220);const col=DC[d][0];
-        x.fillStyle=col;x.beginPath();x.arc(92,238,26,0,7);x.fill();x.fillStyle='#fff';x.font='800 118px system-ui,sans-serif';x.fillText(d.toUpperCase(),138,278);x.fillStyle='#F7BA00';x.font='700 36px system-ui,sans-serif';x.fillText(dd.toUpperCase(),60,340);
+      slides.push(async c=>{const x=c.getContext('2d'),W=c.width,H=c.height;back(c,null);corner(c,220);const col=P().dc[d];
+        x.fillStyle=col;x.beginPath();x.arc(92,238,26,0,7);x.fill();x.fillStyle=P().t;x.font='800 118px system-ui,sans-serif';x.fillText(d.toUpperCase(),138,278);x.fillStyle='#F7BA00';x.font='700 36px system-ui,sans-serif';x.fillText(dd.toUpperCase(),60,340);
         const top=390,av=H-top-110,s=Math.min(1.2,av/(it.length*300)),h=Math.min(330*s,av/it.length-14);let y=top;
-        for(const {b,r} of it){const im=(b.ext&&b.img)?await loadImg(b.img):null,tw=W-120-(im?200:0)-50;x.fillStyle='rgba(255,255,255,.11)';x.beginPath();x.roundRect(60,y,W-120,h,26);x.fill();
+        for(const {b,r} of it){const im=(b.ext&&b.img)?await loadImg(b.img):null,tw=W-120-(im?200:0)-50;x.fillStyle=P().card;x.beginPath();x.roundRect(60,y,W-120,h,26);x.fill();
           if(im){const q=Math.min(170,h-24),k=Math.max(q/im.width,q/im.height);x.save();x.beginPath();x.roundRect(W-60-q-16,y+12,q,q,16);x.clip();x.drawImage(im,W-60-q-16+(q-im.width*k)/2,y+12+(q-im.height*k)/2,im.width*k,im.height*k);x.restore()}
-          x.fillStyle='#fff';x.font='800 '+Math.round(46*s)+'px system-ui,sans-serif';x.fillText(wrapT(x,b.nom,tw,1)[0],90,y+h*.2);
-          if(b.ext){x.fillStyle='#F7BA00';x.font='600 '+Math.round(28*s)+'px system-ui,sans-serif';x.fillText(wrapT(x,'🏅 '+(b.cat||'Rando')+' · '+(b.org||''),tw,1)[0],90,y+h*.33)}
+          x.fillStyle=P().t;x.font='800 '+Math.round(46*s)+'px system-ui,sans-serif';x.fillText(wrapT(x,b.nom,tw,1)[0],90,y+h*.2);
+          if(b.ext){x.fillStyle=P().acc;x.font='600 '+Math.round(28*s)+'px system-ui,sans-serif';x.fillText(wrapT(x,'🏅 '+(b.cat||'Rando')+' · '+(b.org||''),tw,1)[0],90,y+h*.33)}
           x.fillStyle=col;x.font='800 '+Math.round(70*s)+'px system-ui,sans-serif';x.fillText((r.km?r.km+' km':'Parcours libre'),90,y+h*.55);
-          x.fillStyle='#fff';x.font='700 '+Math.round(52*s)+'px system-ui,sans-serif';x.fillText('🕗 '+(r.h||'à confirmer'),90,y+h*.74);
-          x.fillStyle='#cfe0ff';x.font='500 '+Math.round(36*s)+'px system-ui,sans-serif';wrapT(x,'📍 '+(r.l||''),tw,2).forEach((l,i)=>x.fillText(l,90,y+h*.88+i*40*s));y+=h+16}})}
+          x.fillStyle=P().t;x.font='700 '+Math.round(52*s)+'px system-ui,sans-serif';x.fillText('🕗 '+(r.h||'à confirmer'),90,y+h*.74);
+          x.fillStyle=P().sub;x.font='500 '+Math.round(36*s)+'px system-ui,sans-serif';wrapT(x,'📍 '+(r.l||''),tw,2).forEach((l,i)=>x.fillText(l,90,y+h*.88+i*40*s));y+=h+16}})}
     const oth=B.filter(b=>!b.rows.length);
-    if(oth.length)slides.push(async c=>{const x=c.getContext('2d'),W=c.width;back(c,null);corner(c,220);x.fillStyle='#fff';x.font='800 92px system-ui,sans-serif';x.fillText('Aussi ce jour-là',60,300);let y=380;oth.forEach(b=>{x.fillStyle='rgba(255,255,255,.11)';x.beginPath();x.roundRect(60,y,W-120,200,26);x.fill();x.fillStyle='#fff';x.font='800 48px system-ui,sans-serif';x.fillText(wrapT(x,b.nom,W-200,1)[0],90,y+75);x.fillStyle='#cfe0ff';x.font='500 38px system-ui,sans-serif';x.fillText('🕗 '+(b.h||'')+'   📍 '+wrapT(x,b.l,W-420,1)[0],90,y+140);y+=220})});
+    if(oth.length)slides.push(async c=>{const x=c.getContext('2d'),W=c.width;back(c,null);corner(c,220);x.fillStyle=P().t;x.font='800 92px system-ui,sans-serif';x.fillText('Aussi ce jour-là',60,300);let y=380;oth.forEach(b=>{x.fillStyle=P().card;x.beginPath();x.roundRect(60,y,W-120,200,26);x.fill();x.fillStyle=P().t;x.font='800 48px system-ui,sans-serif';x.fillText(wrapT(x,b.nom,W-200,1)[0],90,y+75);x.fillStyle=P().sub;x.font='500 38px system-ui,sans-serif';x.fillText('🕗 '+(b.h||'')+'   📍 '+wrapT(x,b.l,W-420,1)[0],90,y+140);y+=220})});
   }else{
-    PH.slice(1,8).forEach(im=>slides.push(async c=>{const x=c.getContext('2d'),W=c.width,H=c.height;back(c,null);const k=Math.max(W/im.width,H/im.height);x.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);const o=x.createLinearGradient(0,H-300,0,H);o.addColorStop(0,'rgba(11,29,58,0)');o.addColorStop(1,'rgba(11,29,58,.9)');x.fillStyle=o;x.fillRect(0,H-300,W,300);corner(c,220);x.fillStyle='#fff';x.font='700 38px system-ui,sans-serif';x.fillText(dd.charAt(0).toUpperCase()+dd.slice(1)+' · Lys Cyclo',60,H-90)}));
+    PH.slice(1,8).forEach(im=>slides.push(async c=>{const x=c.getContext('2d'),W=c.width,H=c.height;back(c,null);const k=Math.max(W/im.width,H/im.height);x.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);const o=x.createLinearGradient(0,H-300,0,H);o.addColorStop(0,`rgba(${P().ovc},0)`);o.addColorStop(1,`rgba(${P().ovc},.9)`);x.fillStyle=o;x.fillRect(0,H-300,W,300);corner(c,220);x.fillStyle=P().t;x.font='700 38px system-ui,sans-serif';x.fillText(dd.charAt(0).toUpperCase()+dd.slice(1)+' · Lys Cyclo',60,H-90)}));
     if(PH.length<2)$('cst').textContent='📸 Ajoute plusieurs photos : chacune devient une diapo du carrousel.';
   }
   // dernière diapo : invitation
   slides.push(async c=>{const x=c.getContext('2d'),W=c.width,H=c.height;back(c,null);if(logoImg){const w=560,h=w*logoImg.height/logoImg.width;x.drawImage(tint(logoImg,w,'#F7BA00'),(W-w)/2,90)}
-    x.textAlign='center';x.fillStyle='#fff';x.font='800 92px system-ui,sans-serif';x.fillText('Envie d\'essayer ?',W/2,H*.45);x.fillStyle='#F7BA00';x.font='700 54px system-ui,sans-serif';x.fillText('Venez comme vous êtes 🚴',W/2,H*.45+90);
-    x.fillStyle='#fff';x.font='600 42px system-ui,sans-serif';wrapT(x,$('ct').value||CT0,W-200,3).forEach((l,i)=>x.fillText(l,W/2,H*.45+190+i*56));
-    x.fillStyle='#F7BA00';x.beginPath();x.roundRect(80,H-300,W-160,170,30);x.fill();x.fillStyle='#0b1d3a';x.font='800 40px system-ui,sans-serif';x.fillText('👍 facebook.com/LysCycloleclub',W/2,H-225);x.fillText('📸 instagram.com/lyscycloleclub',W/2,H-160);x.textAlign='left'});
+    x.textAlign='center';x.fillStyle=P().t;x.font='800 92px system-ui,sans-serif';x.fillText('Envie d\'essayer ?',W/2,H*.45);    x.fillStyle=P().t;x.font='600 42px system-ui,sans-serif';wrapT(x,$('ct').value||CT0,W-200,3).forEach((l,i)=>x.fillText(l,W/2,H*.45+110+i*56));
+    x.fillStyle='rgba(255,255,255,.13)';x.beginPath();x.roundRect(80,H-300,W-160,170,30);x.fill();x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=2;x.stroke();x.fillStyle=P().t;x.font='700 40px system-ui,sans-serif';x.fillText('👍 facebook.com/LysCycloleclub',W/2,H-225);x.fillText('📸 instagram.com/lyscycloleclub',W/2,H-160);x.textAlign='left'});
   const box=$('slides');box.innerHTML='';const n=Math.min(10,slides.length);CAR=[];
   for(let i=0;i<n;i++){const c=cvs();await slides[i](c);pager(c,i,n);CAR.push(c);const d=document.createElement('div');d.appendChild(c);d.appendChild(document.createTextNode('Diapo '+(i+1)+'/'+n));box.appendChild(d)}
   if(slides.length>10)$('cst').textContent='Instagram limite à 10 diapos : les suivantes ont été ignorées.';else if(PH.length>=2||mode==='ann')$('cst').textContent=n+' diapos · Format '+(CAR[0].width===CAR[0].height?'carré':'portrait 4:5')+' · à publier dans cet ordre.';
+  showCheck();
 }
 let CAR=[];
+// ── Contrôle et aperçu ──
+function dataWarn(){const a=[],B=sel();B.forEach(b=>{b.rows.forEach(r=>{if(!r.h)a.push('Heure de RDV manquante : '+r.d+' — '+b.nom);if(!r.l)a.push('Lieu manquant : '+r.d+' — '+b.nom)});if(!b.rows.length&&!b.h)a.push('Heure manquante : '+b.nom)});
+  if(!B.length)a.push('Aucune sortie sélectionnée');if(mode==='ann'&&$('wxon').checked&&!WX)a.push('Météo non disponible : elle ne sera pas affichée');if(mode==='ret'&&!PH.length)a.push('Aucune photo : ajoute-en pour un retour plus vivant');if($('cap').value.length>2200)a.push('Légende trop longue pour Instagram (plus de 2200 caractères)');return a}
+function showCheck(){const a=[...new Set([...dataWarn(),...WARN])];$('chk').innerHTML=a.length?'<b style="color:#ffd9a0">⚠️ À vérifier avant publication :</b><br>'+a.map(x=>'• '+esc(x)).join('<br>'):'<span style="color:#9be3b5">✅ Contrôle automatique : rien à signaler</span>'}
+let pvI=0;const pvList=()=>pub==='car'?CAR:[$('cv')];
+window.openPv=()=>{pvI=0;$('pv').style.display='block';document.body.style.overflow='hidden';pvR()};window.closePv=()=>{$('pv').style.display='none';document.body.style.overflow=''};
+window.pvN=d=>{const n=pvList().length;pvI=(pvI+d+n)%n;pvR()};
+function pvR(){const L=pvList(),c=L[pvI];if(!c){closePv();return}
+  $('pv').innerHTML='<div style="max-width:520px;margin:auto"><div class="act" style="margin:0 0 8px"><button class="s" onclick="pvN(-1)">◀</button><button class="s" disabled>'+(pvI+1)+' / '+L.length+'</button><button class="s" onclick="pvN(1)">▶</button><button class="s" onclick="closePv()">✖ Fermer</button></div><div style="overflow:auto;border-radius:10px"><img src="'+c.toDataURL('image/png')+'" style="width:100%;display:block;cursor:zoom-in" onclick="this.style.width=this.style.width===\'100%\'?\'auto\':\'100%\'"></div><div class="st">Touchez l\'image pour la voir à 100 %.</div><div class="st" style="font-size:13px;margin:8px 0">'+$('chk').innerHTML+'</div><label>Légende telle qu\'elle sera publiée</label><div style="white-space:pre-wrap;background:#0e2244;border:1px solid var(--bd);border-radius:10px;padding:10px;font-size:14px;color:var(--t)">'+esc($('cap').value)+'</div><div class="act"><button onclick="dl()">⬇️ Télécharger</button><button onclick="sh()">📤 Partager</button></div></div>'}
+document.addEventListener('keydown',e=>{if($('pv').style.display==='block'){if(e.key==='ArrowRight')pvN(1);if(e.key==='ArrowLeft')pvN(-1);if(e.key==='Escape')closePv()}});
 // ── Actions ──
 const blob=()=>new Promise(r=>$('cv').toBlob(r,'image/png'));
 const one=c=>new Promise(r=>c.toBlob(r,'image/png'));
@@ -210,6 +228,7 @@ window.dl=async()=>{if(pub==='car'){for(let i=0;i<CAR.length;i++){const a=docume
   const a=document.createElement('a');a.href=URL.createObjectURL(await blob());a.download='lys-cyclo-'+$('dt').value+'.png';a.click()};
 window.sh=async()=>{const fl=pub==='car'?await Promise.all(CAR.map(async(c,i)=>new File([await one(c)],'lys-cyclo-'+(i+1)+'.png',{type:'image/png'}))):[new File([await blob()],'lys-cyclo.png',{type:'image/png'})],d={files:fl,text:$('cap').value};if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch(e){}}else{await cp();alert('Le partage direct n\'est pas disponible ici : légende copiée, télécharge l\'image puis publie-la.')}};
 window.cp=async()=>{try{await navigator.clipboard.writeText($('cap').value)}catch(e){$('cap').select();document.execCommand('copy')}};
+$('pal').value=localStorage.getItem('lyscom_pal')||'bleu';$('pal').onchange=()=>{localStorage.setItem('lyscom_pal',$('pal').value);draw()};
 $('ph').onchange=async e=>{PH=(await Promise.all([...e.target.files].slice(0,8).map(f=>loadImg(URL.createObjectURL(f))))).filter(Boolean);bg=PH[0]||null;draw()};
 ['wxon'].forEach(i=>$(i).addEventListener('change',mk));['fmt','nR','nV','nG','nM','nT','ct'].forEach(i=>$(i).addEventListener('input',()=>{i==='ct'||i==='fmt'?draw():mk()}));
 $('dt').onchange=()=>{SEL=new Set();list();wx()};$('ct').value=localStorage.getItem('lyscom_ct')||CT0;$('ct').addEventListener('change',()=>localStorage.setItem('lyscom_ct',$('ct').value));
