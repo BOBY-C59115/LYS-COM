@@ -39,7 +39,8 @@ canvas{width:100%;border-radius:10px;display:block;background:#000}#slides{grid-
  <canvas id="cv"></canvas><div id="slides" style="display:none"></div><div class="st" id="cst"></div><div class="st" id="chk"></div>
  <div class="act"><button onclick="openPv()" style="flex-basis:100%">🔍 Aperçu avant publication (plein écran + contrôle)</button><button onclick="dl()" id="bdl">⬇️ Télécharger l'image</button><button onclick="sh()">📤 Partager</button></div>
  <label>Légende (modifiable)</label><textarea id="cap"></textarea>
- <div class="act"><button onclick="cp()">📋 Copier la légende</button><button class="s" onclick="mk(true)">🎲 Autre formulation</button></div>
+ <div class="act"><button onclick="cpl()">📋 Copier la légende</button><button class="s" onclick="wa()">💬 Texte → WhatsApp</button><button class="s" onclick="mk(true)">🎲 Autre formulation</button></div>
+ <div class="st">ℹ️ « Partager » envoie surtout l'image : Facebook, Messenger et WhatsApp ignorent souvent le texte joint. La légende est donc copiée automatiquement : il suffit de la coller (appui long → Coller) dans le message ou la publication.</div>
  <div class="st">Astuce : publie via Meta Business Suite pour programmer Facebook + Instagram à l'avance. Pense à vérifier le droit à l'image des personnes photographiées.</div>
 </div>
 </div>
@@ -154,16 +155,16 @@ async function draw(){
   for(const b of B)b._im=(b.ext&&b.img)?await loadImg(b.img):null;
   const meas=(b,s)=>{c.font='500 '+Math.round(30*s)+'px system-ui,sans-serif';const tw=W-2*X-(b._im?190:0)-52,cl=b.cL?wrapT(c,'📍 '+b.cL,tw,3):[],rows=(b.rows.length?b.rows:[{d:null,km:'',h:b.h,l:b.l}]).map(r=>({r,L:wrapT(c,'🕗 '+(r.h||'à confirmer')+(b.cL?'':'   📍 '+r.l),tw-30,3)}));
     return{tw,cl,rows,h:18+54*s+(b.ext?36*s:0)+(cl.length?cl.length*38*s+8:0)+rows.reduce((n,o)=>n+46*s+o.L.length*38*s+14,0)+8}};
-  let s=1.1;const tot=k=>B.reduce((n,b)=>n+meas(b,k).h+14,0);while(s>.55&&tot(s)>avail)s-=.05;
+  let s=1.5;const tot=k=>B.reduce((n,b)=>n+meas(b,k).h+14,0);while(s>.55&&tot(s)>avail)s-=.05;y+=Math.max(0,avail-tot(s))*.3;
   for(const b of B){const m=meas(b,s);
     c.fillStyle=P().card;rr(c,X,y,W-2*X,m.h,22);c.fill();
     if(b._im){const q=Math.min(160,m.h-20),k=Math.max(q/b._im.width,q/b._im.height);c.save();rr(c,W-X-q-14,y+10,q,q,14);c.clip();c.drawImage(b._im,W-X-q-14+(q-b._im.width*k)/2,y+10+(q-b._im.height*k)/2,b._im.width*k,b._im.height*k);c.restore()}
-    let cy=y+18;c.fillStyle=P().t;c.font='800 '+Math.round(44*s)+'px system-ui,sans-serif';c.fillText(fit(c,b.nom,m.tw),X+26,cy+40*s);cy+=54*s;
+    let cy=y+18,fs=Math.round(44*s);c.fillStyle=P().t;c.font='800 '+fs+'px system-ui,sans-serif';while(fs>26&&c.measureText(b.nom).width>m.tw){fs-=2;c.font='800 '+fs+'px system-ui,sans-serif'}c.fillText(fit(c,b.nom,m.tw),X+26,cy+40*s);cy+=54*s;
     if(b.ext){c.fillStyle=P().acc;c.font='600 '+Math.round(26*s)+'px system-ui,sans-serif';c.fillText(fit(c,'🏅 '+(b.cat||'Rando')+' · '+(b.org||''),m.tw),X+26,cy+22*s);cy+=36*s}
     if(m.cl.length){c.fillStyle=P().sub;c.font='500 '+Math.round(30*s)+'px system-ui,sans-serif';m.cl.forEach((l,i)=>c.fillText(l,X+26,cy+(i+.8)*38*s));cy+=m.cl.length*38*s+8}
     m.rows.forEach(o=>{const r=o.r;if(r.d){c.fillStyle=P().dc[r.d];c.beginPath();c.arc(X+44,cy+24*s,13*s,0,7);c.fill()}
-      c.fillStyle=P().t;c.font='700 '+Math.round(36*s)+'px system-ui,sans-serif';c.fillText(r.d?DC[r.d][1]+(r.km?' · '+r.km+' km':''):'RDV',X+72,cy+32*s);cy+=46*s;
-      c.fillStyle=P().sub;c.font='500 '+Math.round(30*s)+'px system-ui,sans-serif';o.L.forEach((l,i)=>c.fillText(l,X+72,cy+(i+.8)*38*s));cy+=o.L.length*38*s+14});
+      c.fillStyle=P().t;c.font='700 '+Math.round(36*s)+'px system-ui,sans-serif';c.fillText(r.d?DC[r.d][1]+(r.km?' · '+r.km+' km':''):'RDV',X+Math.round(60+16*s),cy+32*s);cy+=46*s;
+      c.fillStyle=P().sub;c.font='500 '+Math.round(30*s)+'px system-ui,sans-serif';o.L.forEach((l,i)=>c.fillText(l,X+Math.round(60+16*s),cy+(i+.8)*38*s));cy+=o.L.length*38*s+14});
     y+=m.h+14}
   if(!B.length){c.fillStyle=P().sub;c.font='600 34px system-ui,sans-serif';c.fillText('Sélectionne une sortie ci-dessus',X,y+40)}
   c.fillStyle='rgba(255,255,255,.13)';rr(c,X,foot,W-2*X,190,26);c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=2;c.stroke();c.fillStyle=P().t;c.font='800 38px system-ui,sans-serif';c.fillText('Envie d\'essayer ?',X+30,foot+54);
@@ -199,11 +200,11 @@ async function drawCar(){
         x.fillStyle=col;x.beginPath();x.arc(92,238,26,0,7);x.fill();x.fillStyle=P().t;x.font='800 118px system-ui,sans-serif';x.fillText(d.toUpperCase(),138,278);x.fillStyle='#F7BA00';x.font='700 36px system-ui,sans-serif';x.fillText(dd.toUpperCase(),60,340);
         const top=390,av=H-top-110,ims=await Promise.all(it.map(({b})=>b.ext&&b.img?loadImg(b.img):null));
         const hOf=(i,s)=>{const {b,r}=it[i],tw=W-120-(ims[i]?200:0)-50;x.font='500 '+Math.round(38*s)+'px system-ui,sans-serif';const L=wrapT(x,'📍 '+(r.l||''),tw,4);return{L,tw,h:30+56*s+(b.ext?40*s:0)+84*s+66*s+L.length*46*s+26}};
-        let s=1.15;while(s>.55&&it.reduce((n,_,i)=>n+hOf(i,s).h+16,0)>av)s-=.05;let y=top;
+        let s=1.4;while(s>.55&&it.reduce((n,_,i)=>n+hOf(i,s).h+16,0)>av)s-=.05;let y=top;
         for(let i=0;i<it.length;i++){const {b,r}=it[i],o=hOf(i,s),im=ims[i];
           x.fillStyle=P().card;x.beginPath();x.roundRect(60,y,W-120,o.h,26);x.fill();
           if(im){const q=Math.min(170,o.h-24),k=Math.max(q/im.width,q/im.height);x.save();x.beginPath();x.roundRect(W-60-q-16,y+12,q,q,16);x.clip();x.drawImage(im,W-60-q-16+(q-im.width*k)/2,y+12+(q-im.height*k)/2,im.width*k,im.height*k);x.restore()}
-          let cy=y+30;x.fillStyle=P().t;x.font='800 '+Math.round(46*s)+'px system-ui,sans-serif';x.fillText(wrapT(x,b.nom,o.tw,1)[0],90,cy+40*s);cy+=56*s;
+          let cy=y+30,fs=Math.round(46*s);x.fillStyle=P().t;x.font='800 '+fs+'px system-ui,sans-serif';while(fs>28&&x.measureText(b.nom).width>o.tw){fs-=2;x.font='800 '+fs+'px system-ui,sans-serif'}x.fillText(wrapT(x,b.nom,o.tw,1)[0],90,cy+40*s);cy+=56*s;
           if(b.ext){x.fillStyle=P().acc;x.font='600 '+Math.round(28*s)+'px system-ui,sans-serif';x.fillText(wrapT(x,'🏅 '+(b.cat||'Rando')+' · '+(b.org||''),o.tw,1)[0],90,cy+26*s);cy+=40*s}
           x.fillStyle=col;x.font='800 '+Math.round(70*s)+'px system-ui,sans-serif';x.fillText(r.km?r.km+' km':'Parcours libre',90,cy+58*s);cy+=84*s;
           x.fillStyle=P().t;x.font='700 '+Math.round(52*s)+'px system-ui,sans-serif';x.fillText('🕗 '+(r.h||'à confirmer'),90,cy+44*s);cy+=66*s;
@@ -234,7 +235,7 @@ window.pvN=d=>{const n=pvList().length;pvI=(pvI+d+n)%n;pvR()};
 function pvR(){const L=pvList(),c=L[pvI];if(!c){closePv();return}
   const wide=innerWidth>=900,img='<div style="overflow:auto;border-radius:10px"><img src="'+c.toDataURL('image/png')+'" style="width:100%;display:block;cursor:zoom-in" onclick="this.style.width=this.style.width===\'100%\'?\'auto\':\'100%\'"></div><div class="st">Touchez l\'image pour la voir à 100 %.</div>';
   const nav='<div class="act" style="margin:0 0 8px"><button class="s" onclick="pvN(-1)">◀</button><button class="s" disabled>'+(pvI+1)+' / '+L.length+'</button><button class="s" onclick="pvN(1)">▶</button><button class="s" onclick="closePv()">✖ Fermer</button></div>';
-  const txt='<div class="st" style="font-size:13px;margin:0 0 8px">'+$('chk').innerHTML+'</div><label>Légende telle qu\'elle sera publiée (texte complet)</label><div style="white-space:pre-wrap;background:#0e2244;border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:14px;line-height:1.45;color:var(--t)">'+esc($('cap').value)+'</div><div class="act"><button onclick="cp()">📋 Copier la légende</button><button onclick="dl()">⬇️ Télécharger les images</button><button onclick="sh()">📤 Partager</button></div>';
+  const txt='<div class="st" style="font-size:13px;margin:0 0 8px">'+$('chk').innerHTML+'</div><label>Légende telle qu\'elle sera publiée (texte complet)</label><div style="white-space:pre-wrap;background:#0e2244;border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:14px;line-height:1.45;color:var(--t)">'+esc($('cap').value)+'</div><div class="act"><button onclick="cpl()">📋 Copier la légende</button><button onclick="wa()">💬 Texte → WhatsApp</button><button onclick="dl()">⬇️ Télécharger les images</button><button onclick="sh()">📤 Partager</button></div>';
   $('pv').innerHTML=wide?'<div style="max-width:1100px;margin:auto"><div style="max-width:520px">'+nav+'</div><div style="display:grid;grid-template-columns:minmax(0,520px) 1fr;gap:18px;align-items:start"><div>'+img+'</div><div>'+txt+'</div></div></div>':'<div style="max-width:520px;margin:auto">'+nav+img+txt+'</div>'}
 document.addEventListener('keydown',e=>{if($('pv').style.display==='block'){if(e.key==='ArrowRight')pvN(1);if(e.key==='ArrowLeft')pvN(-1);if(e.key==='Escape')closePv()}});
 // ── Actions ──
@@ -242,8 +243,13 @@ const blob=()=>new Promise(r=>$('cv').toBlob(r,'image/png'));
 const one=c=>new Promise(r=>c.toBlob(r,'image/png'));
 window.dl=async()=>{if(pub==='car'){for(let i=0;i<CAR.length;i++){const a=document.createElement('a');a.href=URL.createObjectURL(await one(CAR[i]));a.download='lys-cyclo-'+$('dt').value+'-diapo'+(i+1)+'.png';a.click();await new Promise(r=>setTimeout(r,350))}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(await blob());a.download='lys-cyclo-'+$('dt').value+'.png';a.click()};
-window.sh=async()=>{const fl=pub==='car'?await Promise.all(CAR.map(async(c,i)=>new File([await one(c)],'lys-cyclo-'+(i+1)+'.png',{type:'image/png'}))):[new File([await blob()],'lys-cyclo.png',{type:'image/png'})],d={files:fl,text:$('cap').value};if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch(e){}}else{await cp();alert('Le partage direct n\'est pas disponible ici : légende copiée, télécharge l\'image puis publie-la.')}};
-window.cp=async()=>{try{await navigator.clipboard.writeText($('cap').value)}catch(e){$('cap').select();document.execCommand('copy')}};
+window.flash=m=>{let d=$('flash');if(!d){d=document.createElement('div');d.id='flash';d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#f1e2c2;color:#1b1f26;font-weight:700;padding:10px 16px;border-radius:99px;z-index:99;max-width:92vw;text-align:center;font-size:14px';document.body.appendChild(d)}d.textContent=m;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',4500)};
+window.sh=async()=>{const fl=pub==='car'?await Promise.all(CAR.map(async(c,i)=>new File([await one(c)],'lys-cyclo-'+(i+1)+'.png',{type:'image/png'}))):[new File([await blob()],'lys-cyclo.png',{type:'image/png'})],d={files:fl,text:$('cap').value};
+  await cp();
+  if(navigator.canShare&&navigator.canShare(d)){flash('📋 Légende copiée : collez-la dans votre message ou publication');try{await navigator.share(d)}catch(e){}}
+  else flash('Partage direct indisponible ici : légende copiée. Téléchargez l\'image puis publiez-la.')};
+window.wa=()=>{window.open('https://wa.me/?text='+encodeURIComponent($('cap').value),'_blank')};
+window.cp=async()=>{try{await navigator.clipboard.writeText($('cap').value)}catch(e){$('cap').select();document.execCommand('copy')}};window.cpl=async()=>{await cp();flash('📋 Légende copiée')};
 $('cap').addEventListener('input',fitCap);$('pal').value=localStorage.getItem('lyscom_pal')||'anthracite';$('pal').onchange=()=>{localStorage.setItem('lyscom_pal',$('pal').value);draw()};
 $('ph').onchange=async e=>{PH=(await Promise.all([...e.target.files].slice(0,8).map(f=>loadImg(URL.createObjectURL(f))))).filter(Boolean);bg=PH[0]||null;draw()};
 ['wxon'].forEach(i=>$(i).addEventListener('change',mk));['fmt','nR','nV','nG','nM','nT','ct'].forEach(i=>$(i).addEventListener('input',()=>{i==='ct'||i==='fmt'?draw():mk()}));
