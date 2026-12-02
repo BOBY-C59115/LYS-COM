@@ -37,7 +37,7 @@ canvas{width:100%;border-radius:10px;display:block;background:#000}#slides{grid-
 
 <div class="card"><div class="seg" style="margin-bottom:10px"><button id="p-one" class="on" onclick="setPub('one')">🖼️ Image unique</button><button id="p-car" onclick="setPub('car')">🎠 Carrousel Instagram</button></div>
  <canvas id="cv"></canvas><div id="slides" style="display:none"></div><div class="st" id="cst"></div><div class="st" id="chk"></div>
- <div class="act"><button onclick="openPv()" style="flex-basis:100%">🔍 Aperçu avant publication (plein écran + contrôle)</button><button onclick="dl()" id="bdl">⬇️ Télécharger l'image</button><button onclick="sh()">📤 Partager</button></div>
+ <div class="act"><button onclick="openPv()" style="flex-basis:100%">🔍 Aperçu de la publication complète (image + légende)</button><button onclick="dl()" id="bdl">⬇️ Télécharger l'image</button><button onclick="sh()">📤 Partager</button></div>
  <label>Légende (modifiable)</label><textarea id="cap"></textarea>
  <div class="act"><button onclick="cpl()">📋 Copier la légende</button><button class="s" onclick="wa()">💬 Texte → WhatsApp</button><button class="s" onclick="mk(true)">🎲 Autre formulation</button></div>
  <div class="st">ℹ️ « Partager » envoie surtout l'image : Facebook, Messenger et WhatsApp ignorent souvent le texte joint. La légende est donc copiée automatiquement : il suffit de la coller (appui long → Coller) dans le message ou la publication.</div>
@@ -72,10 +72,10 @@ const lieu=s=>{const n=nn(s);return(!n||n==='LYSLEZLANNOY'||n==='LYS'||n==='5939
 let WX=null,WARN=[];
 window.fitCap=()=>{const c=$('cap');c.style.height='auto';c.style.height=(c.scrollHeight+6)+'px';c.scrollTop=0};
 const PALS={
- anthracite:{g0:'#20242c',g1:'#20242c',ovc:'28,32,40',t:'#ffffff',sub:'#eceff4',card:'rgba(255,255,255,.08)',chip:'rgba(255,255,255,.12)',chipW:'rgba(255,255,255,.12)',acc:'#f1e2c2',dc:{Route:'#8fc1ff',VTT:'#9ee2b6',Gravel:'#ffc88a',Marche:'#e6cfb2'}},
- bleu:{g0:'#34517c',g1:'#7898c6',ovc:'40,60,94',t:'#ffffff',sub:'#eef3fa',card:'rgba(255,255,255,.14)',chip:'rgba(255,255,255,.18)',chipW:'rgba(255,255,255,.2)',acc:'#f1e2c2',dc:{Route:'#a9d0f7',VTT:'#b2e6c6',Gravel:'#f8d3a6',Marche:'#e6d2bb'}},
- sauge:{g0:'#3f5f52',g1:'#80a594',ovc:'44,66,58',t:'#ffffff',sub:'#eef4ee',card:'rgba(255,255,255,.14)',chip:'rgba(255,255,255,.18)',chipW:'rgba(255,255,255,.2)',acc:'#f1e6c8',dc:{Route:'#a9d0f7',VTT:'#b2e6c6',Gravel:'#f8d3a6',Marche:'#e6d2bb'}},
- vif:{g0:'#0b1d3a',g1:'#0a52c2',ovc:'11,29,58',t:'#fff',sub:'#cfe0ff',card:'rgba(255,255,255,.1)',chip:'rgba(255,255,255,.14)',chipW:'rgba(247,186,0,.22)',acc:'#F7BA00',dc:{Route:'#4aa3ff',VTT:'#3ddc84',Gravel:'#ff9f1c',Marche:'#d9b38c'}}};
+ anthracite:{g0:'#20242c',g1:'#20242c',ovc:'28,32,40',t:'#ffffff',sub:'#eceff4',card:'rgba(0,0,0,0)',chip:'rgba(0,0,0,0)',chipW:'rgba(0,0,0,0)',acc:'#f1e2c2',dc:{Route:'#8fc1ff',VTT:'#9ee2b6',Gravel:'#ffc88a',Marche:'#e6cfb2'}},
+ bleu:{g0:'#34517c',g1:'#7898c6',ovc:'40,60,94',t:'#ffffff',sub:'#eef3fa',card:'rgba(0,0,0,0)',chip:'rgba(0,0,0,0)',chipW:'rgba(0,0,0,0)',acc:'#f1e2c2',dc:{Route:'#a9d0f7',VTT:'#b2e6c6',Gravel:'#f8d3a6',Marche:'#e6d2bb'}},
+ sauge:{g0:'#3f5f52',g1:'#80a594',ovc:'44,66,58',t:'#ffffff',sub:'#eef4ee',card:'rgba(0,0,0,0)',chip:'rgba(0,0,0,0)',chipW:'rgba(0,0,0,0)',acc:'#f1e6c8',dc:{Route:'#a9d0f7',VTT:'#b2e6c6',Gravel:'#f8d3a6',Marche:'#e6d2bb'}},
+ vif:{g0:'#0b1d3a',g1:'#0a52c2',ovc:'11,29,58',t:'#fff',sub:'#cfe0ff',card:'rgba(0,0,0,0)',chip:'rgba(0,0,0,0)',chipW:'rgba(0,0,0,0)',acc:'#F7BA00',dc:{Route:'#4aa3ff',VTT:'#3ddc84',Gravel:'#ff9f1c',Marche:'#d9b38c'}}};
 const P=()=>PALS[$('pal').value]||PALS.anthracite;
 let EV=[],SEL=new Set(),mode='ann',variant=0,bg=null,logoImg=null,pub='one',PH=[];
 const iso=d=>d.toLocaleDateString('sv-SE'),fh=s=>s?String(s).replace(/^0/,'').replace(':','h'):'';
@@ -85,7 +85,31 @@ const dateTxt=()=>new Date($('dt').value+'T12:00').toLocaleDateString('fr-FR',{w
 const jour=()=>dateTxt().split(' ')[0];
 
 // ── Agenda : lecture seule des événements ──
-onValue(ref(db,'evenements'),s=>{EV=Object.entries(s.val()||{}).map(([id,e])=>({id,...e}));$('stat').textContent=EV.length+' événement(s) dans l\'agenda';list();},e=>{$('stat').innerHTML='<span class="warn">Agenda inaccessible : '+e.message+'</span>'});
+// ── Sorties club automatiques (même logique que l'agenda : chaque dimanche et jour férié) ──
+let CFG=null,EVraw=[],cfgErr=false;
+const CFG_DEF={actif:true,lieu:'Lys-lez-Lannoy',vtt:{actif:true,hiv:50,autre:70},route:{actif:true,hiv:65,autre:80},heures:{printemps:'08:30',ete:'08:00',hiver:'09:00'},debutEte:'06-21',debutAutomne:'09-23',debutPrintemps:'03-21'};
+const cfgGet=()=>{const c=CFG||{};return{...CFG_DEF,...c,vtt:{...CFG_DEF.vtt,...(c.vtt||{})},route:{...CFG_DEF.route,...(c.route||{})},heures:{...CFG_DEF.heures,...(c.heures||{})}}};
+const isoL=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function getJF(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=Math.floor((h+l-7*m+114)/31),p=(h+l-7*m+114)%31;
+  const P=new Date(y,n-1,p+1),ad=(dt,nn)=>{const r=new Date(dt);r.setDate(r.getDate()+nn);return r},ds=dt=>`${y}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+  return new Set([`${y}-01-01`,`${y}-05-01`,`${y}-05-08`,`${y}-07-14`,`${y}-08-15`,`${y}-11-01`,`${y}-11-11`,`${y}-12-25`,ds(ad(P,1)),ds(ad(P,39)),ds(ad(P,49)),ds(ad(P,50))])}
+const lastSunday=(y,m)=>{const d=new Date(y,m+1,0);d.setDate(d.getDate()-d.getDay());return d};
+const mmdd=(s,def)=>{const m=String(s||def).match(/^(\d{1,2})-(\d{1,2})$/);return m?String(m[1]).padStart(2,'0')+'-'+String(m[2]).padStart(2,'0'):def};
+function autoParams(ds,c){const y=+ds.slice(0,4),md=ds.slice(5),spring=isoL(lastSunday(y,2)),fall=isoL(lastSunday(y,9));let h;
+  if(ds>=fall||ds<spring)h=c.heures.hiver;else if(md>=mmdd(c.debutEte,'06-21'))h=c.heures.ete;else h=c.heures.printemps;
+  return{heure:h,hiv:(md>=mmdd(c.debutAutomne,'09-23')||md<mmdd(c.debutPrintemps,'03-21'))}}
+function autoEv(ds,d,c){const k=d==='VTT'?c.vtt:c.route,p=autoParams(ds,c),km=Number(p.hiv?k.hiv:k.autre)||0;
+  return{id:'auto_'+d+'_'+ds,auto:true,type:'sportif',nom:'Sortie club '+d,date:ds,heure:p.heure,lieu:c.lieu||'Lys-lez-Lannoy',categorie:'Sortie club',disciplines:[d],km,formules:[km?{d,parcours:String(km)}:{d}],participations:{}}}
+function rebuild(){const c=cfgGet(),out=[],have=new Set();
+  EVraw.forEach(v=>{have.add(v.id);if(v.supprime)return;
+    if(v.auto&&!v.autoMod&&v.date&&v.disciplines&&v.disciplines[0]&&c.actif!==false)out.push({...v,...autoEv(v.date,v.disciplines[0],c),id:v.id,auto:true});else out.push(v)});
+  if(c.actif!==false){const t=new Date(),jfc={};
+    for(let i=0;i<=400;i++){const dt=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),ds=isoL(dt),y=dt.getFullYear(),jf=jfc[y]||(jfc[y]=getJF(y));
+      if(dt.getDay()!==0&&!jf.has(ds))continue;
+      [['VTT',c.vtt],['Route',c.route]].forEach(([d,k])=>{if(k.actif===false||have.has('auto_'+d+'_'+ds))return;out.push({...autoEv(ds,d,c),virtual:true})})}}
+  EV=out;$('stat').innerHTML='Agenda connecté'+(cfgErr?' · <span class="warn">réglages des sorties club illisibles (valeurs par défaut utilisées)</span>':'');list()}
+onValue(ref(db,'evenements'),s=>{EVraw=Object.entries(s.val()||{}).map(([id,e])=>({id,...e}));rebuild()},e=>{$('stat').innerHTML='<span class="warn">Agenda inaccessible : '+e.message+'</span>'});
+onValue(ref(db,'config/clubSorties'),s=>{CFG=s.exists()?s.val():null;cfgErr=false;rebuild()},()=>{CFG=null;cfgErr=true;rebuild()});
 window.nextSun=()=>{const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7||7));$('dt').value=iso(d);SEL=new Set();list();wx()};
 async function wx(){
   WX=null;const d=$('dt').value,n=Math.round((new Date(d+'T12:00')-new Date(iso(new Date())+'T12:00'))/864e5);
@@ -114,7 +138,11 @@ function list(){
   $('evs').querySelectorAll('input').forEach(c=>c.onchange=()=>{c.checked?SEL.add(c.dataset.i):SEL.delete(c.dataset.i);mk()});mk();
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sel=()=>EV.filter(e=>SEL.has(e.id)&&e.date===$('dt').value).sort((a,b)=>(a.heure||'').localeCompare(b.heure||'')).map(block);
+const AUTO_RE=/^Sortie club (VTT|Route)$/;
+const sel=()=>{const E=EV.filter(e=>SEL.has(e.id)&&e.date===$('dt').value).sort((a,b)=>(a.heure||'').localeCompare(b.heure||'')),grp=E.filter(e=>AUTO_RE.test(e.nom||'')),bl=E.filter(e=>!AUTO_RE.test(e.nom||'')).map(block);
+  if(grp.length){const bs=grp.map(block),O=['Route','VTT','Gravel','Marche'],rows=bs.flatMap(b=>b.rows).sort((a,b)=>O.indexOf(a.d)-O.indexOf(b.d));
+    bl.unshift({...bs[0],nom:'Sortie club',rows,cL:rows.length&&rows.every(r=>r.l&&r.l===rows[0].l)?rows[0].l:''})}
+  return bl};
 const stats=()=>[['nR','🔵','routier','routiers'],['nV','🟢','vététiste','vététistes'],['nG','🟠','gravelist','gravelistes'],['nM','🥾','marcheur','marcheurs'],['nT','👥','participant','participants']].map(([i,ic,s,p])=>{const v=parseInt($(i).value);return v>0?{ic,t:v+' '+(v>1?p:s)}:null}).filter(Boolean);
 
 // ── Légende ──
@@ -140,7 +168,7 @@ async function draw(){
   if(!logoImg)logoImg=await loadImg(LOGO);
   const B=sel(),S=stats(),X=60;
   const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,P().g0);g.addColorStop(1,P().g1);c.fillStyle=g;c.fillRect(0,0,W,H);
-  if(bg){const k=Math.max(W/bg.width,H/bg.height);c.drawImage(bg,(W-bg.width*k)/2,(H-bg.height*k)/2,bg.width*k,bg.height*k);const o=c.createLinearGradient(0,0,0,H);o.addColorStop(0,`rgba(${P().ovc},.88)`);o.addColorStop(.5,`rgba(${P().ovc},.7)`);o.addColorStop(1,`rgba(${P().ovc},.9)`);c.fillStyle=o;c.fillRect(0,0,W,H)}
+  if(bg){const k=Math.max(W/bg.width,H/bg.height);c.drawImage(bg,(W-bg.width*k)/2,(H-bg.height*k)/2,bg.width*k,bg.height*k);const o=c.createLinearGradient(0,0,0,H);o.addColorStop(0,`rgba(${P().ovc},.88)`);o.addColorStop(.5,`rgba(${P().ovc},.78)`);o.addColorStop(1,`rgba(${P().ovc},.9)`);c.fillStyle=o;c.fillRect(0,0,W,H);c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=10;c.shadowOffsetY=2}
   // en-tête compact : logo à gauche, date + titre à droite
   const lw=250,lh=Math.round(lw*(logoImg?logoImg.height/logoImg.width:.54));
   if(logoImg)c.drawImage(tint(logoImg,lw,'#F7BA00'),X,50);
@@ -148,7 +176,7 @@ async function draw(){
   c.fillStyle='#F7BA00';c.font='700 34px system-ui,sans-serif';c.fillText(dateTxt().toUpperCase(),W-X,50+lh*.42);
   c.fillStyle=P().t;c.font='800 '+(H>1500?76:68)+'px system-ui,sans-serif';c.fillText(mode==='ann'?'Au programme !':'Merci à tous !',W-X,50+lh*.42+82);c.textAlign='left';
   let y=50+lh+30;
-  const chips=(L,bgc,sz)=>{sz=sz||34;c.font='700 '+sz+'px system-ui,sans-serif';let x=X;L.forEach(s=>{const w=c.measureText(s).width+36;if(x+w>W-X){x=X;y+=sz*1.9}c.fillStyle=bgc;rr(c,x,y,w,sz*1.5,sz*.75);c.fill();c.fillStyle=P().t;c.fillText(s,x+18,y+sz*1.08);x+=w+12});y+=sz*2.2};
+  const chips=(L,bgc,sz)=>{sz=sz||34;c.font='700 '+sz+'px system-ui,sans-serif';let x=X;L.forEach(s=>{const w=c.measureText(s).width+36;if(x+w>W-X){x=X;y+=sz*1.9}rr(c,x,y,w,sz*1.5,sz*.75);c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.stroke();c.fillStyle=P().t;c.fillText(s,x+18,y+sz*1.08);x+=w+12});y+=sz*2.2};
   if(wxOn())chips([WMO(WX.code)[0]+' '+WX.tmax+'°/'+WX.tmin+'°','💨 '+WX.wind+' km/h','🌧 '+WX.rain+' %'],P().chipW,42);
   if(S.length)chips(S.map(s=>s.ic+' '+s.t),P().chip,30);
   const foot=H-250,avail=foot-y-10;
@@ -157,7 +185,7 @@ async function draw(){
     return{tw,cl,rows,h:18+54*s+(b.ext?36*s:0)+(cl.length?cl.length*38*s+8:0)+rows.reduce((n,o)=>n+46*s+o.L.length*38*s+14,0)+8}};
   let s=1.5;const tot=k=>B.reduce((n,b)=>n+meas(b,k).h+14,0);while(s>.55&&tot(s)>avail)s-=.05;y+=Math.max(0,avail-tot(s))*.3;
   for(const b of B){const m=meas(b,s);
-    c.fillStyle=P().card;rr(c,X,y,W-2*X,m.h,22);c.fill();
+    if(b!==B[0]){c.fillStyle='rgba(255,255,255,.3)';c.fillRect(X,y-7,W-2*X,2)}
     if(b._im){const q=Math.min(160,m.h-20),k=Math.max(q/b._im.width,q/b._im.height);c.save();rr(c,W-X-q-14,y+10,q,q,14);c.clip();c.drawImage(b._im,W-X-q-14+(q-b._im.width*k)/2,y+10+(q-b._im.height*k)/2,b._im.width*k,b._im.height*k);c.restore()}
     let cy=y+18,fs=Math.round(44*s);c.fillStyle=P().t;c.font='800 '+fs+'px system-ui,sans-serif';while(fs>26&&c.measureText(b.nom).width>m.tw){fs-=2;c.font='800 '+fs+'px system-ui,sans-serif'}c.fillText(fit(c,b.nom,m.tw),X+26,cy+40*s);cy+=54*s;
     if(b.ext){c.fillStyle=P().acc;c.font='600 '+Math.round(26*s)+'px system-ui,sans-serif';c.fillText(fit(c,'🏅 '+(b.cat||'Rando')+' · '+(b.org||''),m.tw),X+26,cy+22*s);cy+=36*s}
@@ -167,7 +195,7 @@ async function draw(){
       c.fillStyle=P().sub;c.font='500 '+Math.round(30*s)+'px system-ui,sans-serif';o.L.forEach((l,i)=>c.fillText(l,X+Math.round(60+16*s),cy+(i+.8)*38*s));cy+=o.L.length*38*s+14});
     y+=m.h+14}
   if(!B.length){c.fillStyle=P().sub;c.font='600 34px system-ui,sans-serif';c.fillText('Sélectionne une sortie ci-dessus',X,y+40)}
-  c.fillStyle='rgba(255,255,255,.13)';rr(c,X,foot,W-2*X,190,26);c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=2;c.stroke();c.fillStyle=P().t;c.font='800 38px system-ui,sans-serif';c.fillText('Envie d\'essayer ?',X+30,foot+54);
+  rr(c,X,foot,W-2*X,190,26);c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.stroke();c.fillStyle=P().t;c.font='800 38px system-ui,sans-serif';c.fillText('Envie d\'essayer ?',X+30,foot+54);
   c.font='600 29px system-ui,sans-serif';const ln=[];let cur='';($('ct').value||CT0).split(' ').forEach(w=>{if(c.measureText(cur+' '+w).width>W-2*X-60){ln.push(cur);cur=w}else cur=(cur+' '+w).trim()});ln.push(cur);ln.slice(0,2).forEach((l,i)=>c.fillText(l,X+30,foot+102+i*36));
   c.font='700 25px system-ui,sans-serif';c.fillStyle=P().sub;c.fillText('facebook.com/LysCycloleclub  ·  instagram.com/lyscycloleclub',X+30,foot+172);
   showCheck();
@@ -177,8 +205,8 @@ window.setPub=p=>{pub=p;$('p-one').className=p==='one'?'on':'';$('p-car').classN
 const tint=(im,w,col)=>{const h=w*im.height/im.width,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.drawImage(im,0,0,w,h);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,w,h);return o};
 function cvs(){let f=$('fmt').value;if(f==='h')f='p';const [W,H]=FM[f],k=document.createElement('canvas');k.width=W;k.height=H;return k}
 function back(c,img){const W=c.width,H=c.height,x=c.getContext('2d'),g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,P().g0);g.addColorStop(1,P().g1);x.fillStyle=g;x.fillRect(0,0,W,H);
-  if(img){const k=Math.max(W/img.width,H/img.height);x.drawImage(img,(W-img.width*k)/2,(H-img.height*k)/2,img.width*k,img.height*k);const o=x.createLinearGradient(0,0,0,H);o.addColorStop(0,`rgba(${P().ovc},.85)`);o.addColorStop(.55,`rgba(${P().ovc},.65)`);o.addColorStop(1,`rgba(${P().ovc},.9)`);x.fillStyle=o;x.fillRect(0,0,W,H)}}
-function row(c,y,L,bgc,sz){const x=c.getContext('2d'),W=c.width;x.font='700 '+(sz||34)+'px system-ui,sans-serif';let px=60;L.forEach(s=>{const w=x.measureText(s).width+36;if(px+w>W-60){px=60;y+=(sz||34)*1.9}x.fillStyle=bgc;x.beginPath();x.roundRect(px,y,w,(sz||34)*1.5,(sz||34)*.75);x.fill();x.fillStyle=P().t;x.fillText(s,px+18,y+(sz||34)*1.08);px+=w+12});return y+(sz||34)*2.2}
+  if(img){const k=Math.max(W/img.width,H/img.height);x.drawImage(img,(W-img.width*k)/2,(H-img.height*k)/2,img.width*k,img.height*k);const o=x.createLinearGradient(0,0,0,H);o.addColorStop(0,`rgba(${P().ovc},.85)`);o.addColorStop(.55,`rgba(${P().ovc},.75)`);o.addColorStop(1,`rgba(${P().ovc},.9)`);x.fillStyle=o;x.fillRect(0,0,W,H);x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=10;x.shadowOffsetY=2}}
+function row(c,y,L,bgc,sz){const x=c.getContext('2d'),W=c.width;x.font='700 '+(sz||34)+'px system-ui,sans-serif';let px=60;L.forEach(s=>{const w=x.measureText(s).width+36;if(px+w>W-60){px=60;y+=(sz||34)*1.9}x.beginPath();x.roundRect(px,y,w,(sz||34)*1.5,(sz||34)*.75);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.stroke();x.fillStyle=P().t;x.fillText(s,px+18,y+(sz||34)*1.08);px+=w+12});return y+(sz||34)*2.2}
 function wrapT(x,t,w,n){const ln=[];let cur='';String(t).split(' ').forEach(a=>{if(x.measureText(cur+' '+a).width>w&&cur){ln.push(cur);cur=a}else cur=(cur+' '+a).trim()});ln.push(cur);if(ln.length>n)WARN.push('Texte coupé : « '+String(t).slice(0,45)+'… »');return ln.slice(0,n)}
 function pager(c,i,n){const x=c.getContext('2d');for(let k=0;k<n;k++){x.fillStyle=k===i?P().t:'rgba(255,255,255,.35)';x.beginPath();x.arc(c.width/2+(k-(n-1)/2)*34,c.height-42,k===i?10:7,0,7);x.fill()}}
 function corner(c,w){if(logoImg)c.getContext('2d').drawImage(tint(logoImg,w,'#F7BA00'),60,50)}
@@ -192,7 +220,7 @@ async function drawCar(){
     x.fillStyle='#F7BA00';x.font='700 40px system-ui,sans-serif';x.fillText(dd.toUpperCase(),60,y);x.fillStyle=P().t;x.font='800 104px system-ui,sans-serif';x.fillText(mode==='ann'?'Au programme !':'Merci à tous !',60,y+115);y+=190;
     if(mode==='ann'){const ds=ord.filter(d=>any.includes(d));if(ds.length)y=row(c,y,ds.map(d=>({Route:'🔵',VTT:'🟢',Gravel:'🟠',Marche:'🥾'}[d])+' '+d),P().chip,44);if(wxOn())y=row(c,y,[WMO(WX.code)[0]+' '+WX.tmax+'°/'+WX.tmin+'°','💨 '+WX.wind+' km/h','🌧 '+WX.rain+' %'],P().chipW,54)}
     if(S.length)y=row(c,y,S.map(s=>s.ic+' '+s.t),P().chip,mode==='ret'?48:40);
-    x.fillStyle=P().chip;x.beginPath();x.roundRect(60,H-190,W-120,96,48);x.fill();x.fillStyle=P().t;x.font='700 40px system-ui,sans-serif';x.fillText(mode==='ann'?'Faites défiler pour le détail ➡️':'Faites défiler pour les photos ➡️',100,H-128)});
+    x.beginPath();x.roundRect(60,H-190,W-120,96,48);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.stroke();x.fillStyle=P().t;x.font='700 40px system-ui,sans-serif';x.fillText(mode==='ann'?'Faites défiler pour le détail ➡️':'Faites défiler pour les photos ➡️',100,H-128)});
   // 2) une diapo par discipline (annonce)
   if(mode==='ann'){
     for(const d of ord){const it=[];B.forEach(b=>b.rows.filter(r=>r.d===d).forEach(r=>it.push({b,r})));if(!it.length)continue;
@@ -202,7 +230,7 @@ async function drawCar(){
         const hOf=(i,s)=>{const {b,r}=it[i],tw=W-120-(ims[i]?200:0)-50;x.font='500 '+Math.round(38*s)+'px system-ui,sans-serif';const L=wrapT(x,'📍 '+(r.l||''),tw,4);return{L,tw,h:30+56*s+(b.ext?40*s:0)+84*s+66*s+L.length*46*s+26}};
         let s=1.4;while(s>.55&&it.reduce((n,_,i)=>n+hOf(i,s).h+16,0)>av)s-=.05;let y=top;
         for(let i=0;i<it.length;i++){const {b,r}=it[i],o=hOf(i,s),im=ims[i];
-          x.fillStyle=P().card;x.beginPath();x.roundRect(60,y,W-120,o.h,26);x.fill();
+          if(i>0){x.fillStyle='rgba(255,255,255,.3)';x.fillRect(60,y-8,W-120,2)}
           if(im){const q=Math.min(170,o.h-24),k=Math.max(q/im.width,q/im.height);x.save();x.beginPath();x.roundRect(W-60-q-16,y+12,q,q,16);x.clip();x.drawImage(im,W-60-q-16+(q-im.width*k)/2,y+12+(q-im.height*k)/2,im.width*k,im.height*k);x.restore()}
           let cy=y+30,fs=Math.round(46*s);x.fillStyle=P().t;x.font='800 '+fs+'px system-ui,sans-serif';while(fs>28&&x.measureText(b.nom).width>o.tw){fs-=2;x.font='800 '+fs+'px system-ui,sans-serif'}x.fillText(wrapT(x,b.nom,o.tw,1)[0],90,cy+40*s);cy+=56*s;
           if(b.ext){x.fillStyle=P().acc;x.font='600 '+Math.round(28*s)+'px system-ui,sans-serif';x.fillText(wrapT(x,'🏅 '+(b.cat||'Rando')+' · '+(b.org||''),o.tw,1)[0],90,cy+26*s);cy+=40*s}
@@ -210,7 +238,7 @@ async function drawCar(){
           x.fillStyle=P().t;x.font='700 '+Math.round(52*s)+'px system-ui,sans-serif';x.fillText('🕗 '+(r.h||'à confirmer'),90,cy+44*s);cy+=66*s;
           x.fillStyle=P().sub;x.font='500 '+Math.round(38*s)+'px system-ui,sans-serif';o.L.forEach((l,k)=>x.fillText(l,90,cy+(k+.8)*46*s));y+=o.h+16}})}
     const oth=B.filter(b=>!b.rows.length);
-    if(oth.length)slides.push(async c=>{const x=c.getContext('2d'),W=c.width;back(c,null);corner(c,220);x.fillStyle=P().t;x.font='800 92px system-ui,sans-serif';x.fillText('Aussi ce jour-là',60,300);let y=380;oth.forEach(b=>{x.fillStyle=P().card;x.beginPath();x.roundRect(60,y,W-120,200,26);x.fill();x.fillStyle=P().t;x.font='800 48px system-ui,sans-serif';x.fillText(wrapT(x,b.nom,W-200,1)[0],90,y+75);x.fillStyle=P().sub;x.font='500 38px system-ui,sans-serif';x.fillText('🕗 '+(b.h||'')+'   📍 '+wrapT(x,b.l,W-420,1)[0],90,y+140);y+=220})});
+    if(oth.length)slides.push(async c=>{const x=c.getContext('2d'),W=c.width;back(c,null);corner(c,220);x.fillStyle=P().t;x.font='800 92px system-ui,sans-serif';x.fillText('Aussi ce jour-là',60,300);let y=380;oth.forEach(b=>{x.fillStyle=P().t;x.font='800 48px system-ui,sans-serif';x.fillText(wrapT(x,b.nom,W-200,1)[0],90,y+75);x.fillStyle=P().sub;x.font='500 38px system-ui,sans-serif';x.fillText('🕗 '+(b.h||'')+'   📍 '+wrapT(x,b.l,W-420,1)[0],90,y+140);y+=220})});
   }else{
     PH.slice(1,8).forEach(im=>slides.push(async c=>{const x=c.getContext('2d'),W=c.width,H=c.height;back(c,null);const k=Math.max(W/im.width,H/im.height);x.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);const o=x.createLinearGradient(0,H-300,0,H);o.addColorStop(0,`rgba(${P().ovc},0)`);o.addColorStop(1,`rgba(${P().ovc},.9)`);x.fillStyle=o;x.fillRect(0,H-300,W,300);corner(c,220);x.fillStyle=P().t;x.font='700 38px system-ui,sans-serif';x.fillText(dd.charAt(0).toUpperCase()+dd.slice(1)+' · Lys Cyclo',60,H-90)}));
     if(PH.length<2)$('cst').textContent='📸 Ajoute plusieurs photos : chacune devient une diapo du carrousel.';
@@ -218,7 +246,7 @@ async function drawCar(){
   // dernière diapo : invitation
   slides.push(async c=>{const x=c.getContext('2d'),W=c.width,H=c.height;back(c,null);if(logoImg){const w=560,h=w*logoImg.height/logoImg.width;x.drawImage(tint(logoImg,w,'#F7BA00'),(W-w)/2,90)}
     x.textAlign='center';x.fillStyle=P().t;x.font='800 92px system-ui,sans-serif';x.fillText('Envie d\'essayer ?',W/2,H*.45);    x.fillStyle=P().t;x.font='600 42px system-ui,sans-serif';wrapT(x,$('ct').value||CT0,W-200,3).forEach((l,i)=>x.fillText(l,W/2,H*.45+110+i*56));
-    x.fillStyle='rgba(255,255,255,.13)';x.beginPath();x.roundRect(80,H-300,W-160,170,30);x.fill();x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=2;x.stroke();x.fillStyle=P().t;x.font='700 40px system-ui,sans-serif';x.fillText('👍 facebook.com/LysCycloleclub',W/2,H-225);x.fillText('📸 instagram.com/lyscycloleclub',W/2,H-160);x.textAlign='left'});
+    x.beginPath();x.roundRect(80,H-300,W-160,170,30);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.stroke();x.fillStyle=P().t;x.font='700 40px system-ui,sans-serif';x.fillText('👍 facebook.com/LysCycloleclub',W/2,H-225);x.fillText('📸 instagram.com/lyscycloleclub',W/2,H-160);x.textAlign='left'});
   const box=$('slides');box.innerHTML='';const n=Math.min(10,slides.length);CAR=[];
   for(let i=0;i<n;i++){const c=cvs();await slides[i](c);pager(c,i,n);CAR.push(c);const d=document.createElement('div');d.appendChild(c);d.appendChild(document.createTextNode('Diapo '+(i+1)+'/'+n));box.appendChild(d)}
   if(slides.length>10)$('cst').textContent='Instagram limite à 10 diapos : les suivantes ont été ignorées.';else if(PH.length>=2||mode==='ann')$('cst').textContent=n+' diapos · Format '+(CAR[0].width===CAR[0].height?'carré':'portrait 4:5')+' · à publier dans cet ordre.';
@@ -232,11 +260,21 @@ function showCheck(){const a=[...new Set([...dataWarn(),...WARN])];$('chk').inne
 let pvI=0;const pvList=()=>pub==='car'?CAR:[$('cv')];
 window.openPv=()=>{pvI=0;$('pv').style.display='block';document.body.style.overflow='hidden';pvR()};window.closePv=()=>{$('pv').style.display='none';document.body.style.overflow=''};
 window.pvN=d=>{const n=pvList().length;pvI=(pvI+d+n)%n;pvR()};
+let pvS='fb';
+window.pvSt=t=>{pvS=t;pvR()};
+window.pvEd=t=>{$('cap').value=t.value;fitCap();t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+window.pvBack=()=>{closePv();$('cap').scrollIntoView({block:'center'})};
+const avURL=()=>{const k=document.createElement('canvas');k.width=k.height=96;const x=k.getContext('2d');x.fillStyle='#0b1d3a';x.beginPath();x.arc(48,48,48,0,7);x.fill();if(logoImg){const t=tint(logoImg,74,'#F7BA00');x.drawImage(t,11,48-t.height/2)}return k.toDataURL()};
 function pvR(){const L=pvList(),c=L[pvI];if(!c){closePv();return}
-  const wide=innerWidth>=900,img='<div style="overflow:auto;border-radius:10px"><img src="'+c.toDataURL('image/png')+'" style="width:100%;display:block;cursor:zoom-in" onclick="this.style.width=this.style.width===\'100%\'?\'auto\':\'100%\'"></div><div class="st">Touchez l\'image pour la voir à 100 %.</div>';
-  const nav='<div class="act" style="margin:0 0 8px"><button class="s" onclick="pvN(-1)">◀</button><button class="s" disabled>'+(pvI+1)+' / '+L.length+'</button><button class="s" onclick="pvN(1)">▶</button><button class="s" onclick="closePv()">✖ Fermer</button></div>';
-  const txt='<div class="st" style="font-size:13px;margin:0 0 8px">'+$('chk').innerHTML+'</div><label>Légende telle qu\'elle sera publiée (texte complet)</label><div style="white-space:pre-wrap;background:#0e2244;border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:14px;line-height:1.45;color:var(--t)">'+esc($('cap').value)+'</div><div class="act"><button onclick="cpl()">📋 Copier la légende</button><button onclick="wa()">💬 Texte → WhatsApp</button><button onclick="dl()">⬇️ Télécharger les images</button><button onclick="sh()">📤 Partager</button></div>';
-  $('pv').innerHTML=wide?'<div style="max-width:1100px;margin:auto"><div style="max-width:520px">'+nav+'</div><div style="display:grid;grid-template-columns:minmax(0,520px) 1fr;gap:18px;align-items:start"><div>'+img+'</div><div>'+txt+'</div></div></div>':'<div style="max-width:520px;margin:auto">'+nav+img+txt+'</div>'}
+  const av=avURL(),im='<img src="'+c.toDataURL('image/png')+'" style="width:100%;display:block">',
+  ta='<textarea id="pvcap" oninput="pvEd(this)" style="min-height:0;border:0;border-radius:0;background:transparent;color:inherit;padding:0 14px 12px;font:15px/1.45 system-ui,sans-serif;resize:none;overflow:hidden;width:100%;display:block"></textarea>',
+  nav='<div style="position:sticky;top:0;z-index:2;background:#060c1a;padding:0 0 8px"><div class="act" style="margin:0 0 8px"><button class="s" onclick="pvBack()" style="flex:2">✏️ Modifier</button>'+(L.length>1?'<button class="s" onclick="pvN(-1)" style="min-width:0">◀</button><button class="s" disabled style="min-width:0">'+(pvI+1)+' / '+L.length+'</button><button class="s" onclick="pvN(1)" style="min-width:0">▶</button>':'')+'<button class="s" onclick="closePv()" style="min-width:0">✖</button></div><div class="seg"><button class="'+(pvS==='fb'?'on':'')+'" onclick="pvSt(\'fb\')">Facebook</button><button class="'+(pvS==='ig'?'on':'')+'" onclick="pvSt(\'ig\')">Instagram</button></div></div>',
+  post=pvS==='fb'
+   ?'<div style="background:#fff;color:#1c1e21;border-radius:12px;overflow:hidden"><div style="display:flex;gap:10px;align-items:center;padding:12px 14px"><img src="'+av+'" style="width:42px;height:42px;border-radius:50%"><div><b>Lys Cyclo</b><div style="font-size:12px;color:#65676b">À l\'instant · 🌍</div></div></div>'+ta+im+'<div style="display:flex;justify-content:space-around;padding:10px;color:#65676b;font-weight:600;font-size:14px;border-top:1px solid #e4e6eb"><span>👍 J\'aime</span><span>💬 Commenter</span><span>↗️ Partager</span></div></div>'
+   :'<div style="background:#fff;color:#262626;border-radius:12px;overflow:hidden"><div style="display:flex;gap:10px;align-items:center;padding:10px 14px"><img src="'+av+'" style="width:34px;height:34px;border-radius:50%"><b style="font-size:14px">lyscycloleclub</b></div>'+im+'<div style="padding:10px 14px 4px;font-size:22px;letter-spacing:10px">🤍💬✈️</div>'+ta+'</div>',
+  foot='<div class="st" style="font-size:13px;margin:10px 0 6px">'+$('chk').innerHTML+'</div><div class="st" style="font-size:13px;color:var(--t)">ℹ️ <b>Voici la publication complète : image + légende.</b> Vous pouvez corriger le texte directement ici. En partageant, Facebook et Instagram ne reçoivent que l\'image : la légende est copiée pour vous, il suffit de la coller (appui long dans la zone de texte → Coller).</div><div class="act" style="position:sticky;bottom:0;background:#060c1a;padding:8px 0"><button onclick="cpl()">📋 Copier la légende</button><button onclick="sh()">📤 Partager</button><button class="s" onclick="dl()">⬇️ Télécharger</button></div>';
+  $('pv').innerHTML='<div style="max-width:540px;margin:auto">'+nav+post+foot+'</div>';
+  const t=$('pvcap');t.value=$('cap').value;t.style.height='auto';t.style.height=t.scrollHeight+'px'}
 document.addEventListener('keydown',e=>{if($('pv').style.display==='block'){if(e.key==='ArrowRight')pvN(1);if(e.key==='ArrowLeft')pvN(-1);if(e.key==='Escape')closePv()}});
 // ── Actions ──
 const blob=()=>new Promise(r=>$('cv').toBlob(r,'image/png'));
