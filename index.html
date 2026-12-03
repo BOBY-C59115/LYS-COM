@@ -133,6 +133,7 @@ function block(e){
 }
 function list(){
   const d=$('dt').value,day=EV.filter(e=>e.date===d).sort((a,b)=>(a.heure||'').localeCompare(b.heure||''));
+  if(!SEL.size&&window.PRE_EVT&&day.some(e=>e.id===window.PRE_EVT)){SEL.add(window.PRE_EVT);window.PRE_EVT=null;}
   if(!SEL.size)day.forEach(e=>{if(e.type==='sportif')SEL.add(e.id)});
   $('evs').innerHTML=day.length?day.map(e=>`<div class="ev"><input type="checkbox" data-i="${e.id}" ${SEL.has(e.id)?'checked':''}><div><b>${esc(e.nom)}</b><br><small>${esc((e.disciplines||[]).join(' · '))} ${fh(e.rdvHeure||e.heure)} — ${esc(e.rdvLieu||e.lieu||'')}</small></div></div>`).join(''):'<div class="st">Aucune sortie ce jour-là dans l\'agenda.</div>';
   $('evs').querySelectorAll('input').forEach(c=>c.onchange=()=>{c.checked?SEL.add(c.dataset.i):SEL.delete(c.dataset.i);mk()});mk();
@@ -293,4 +294,6 @@ $('ph').onchange=async e=>{PH=(await Promise.all([...e.target.files].slice(0,8).
 ['wxon'].forEach(i=>$(i).addEventListener('change',mk));['fmt','nR','nV','nG','nM','nT','ct'].forEach(i=>$(i).addEventListener('input',()=>{i==='ct'||i==='fmt'?draw():mk()}));
 $('dt').onchange=()=>{SEL=new Set();list();wx()};$('ct').value=localStorage.getItem('lyscom_ct')||CT0;$('rdv').value=localStorage.getItem('lyscom_rdv')||RDV0;$('rdv').addEventListener('input',()=>{localStorage.setItem('lyscom_rdv',$('rdv').value);mk()});$('ct').addEventListener('change',()=>localStorage.setItem('lyscom_ct',$('ct').value));
 nextSun();
+// Lien depuis l'Agenda : #date=AAAA-MM-JJ (&evt=identifiant) pré-remplit le jour
+try{const m=/[#?&]date=(\d{4}-\d{2}-\d{2})/.exec(location.hash+location.search);if(m){$('dt').value=m[1];SEL=new Set();const e=/[#&?]evt=([^&]+)/.exec(location.hash+location.search);window.PRE_EVT=e?decodeURIComponent(e[1]):null;list();wx();}}catch(e){}
 </script></body></html>
