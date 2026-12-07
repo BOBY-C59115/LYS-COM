@@ -19,28 +19,28 @@ canvas{width:100%;border-radius:10px;display:block;background:#000}#slides{grid-
 <h1>Lys Com</h1><div class="sub">Génère le post Facebook / Instagram à partir de l'agenda — V1</div>
 
 <div class="card">
- <div class="seg"><button id="m-ann" class="on" onclick="setMode('ann')">📣 Annonce du programme</button><button id="m-ret" onclick="setMode('ret')">🙌 Retour de sortie</button></div>
+ <div class="seg"><button id="m-ann" class="on" onclick="setMode('ann')">Annonce du programme</button><button id="m-ret" onclick="setMode('ret')">Retour de sortie</button></div>
  <div class="r2"><div><label>Date</label><input type="date" id="dt"></div><div><label>Format</label><select id="fmt"><option value="p">Portrait 4:5 (fil)</option><option value="s">Carré 1:1</option><option value="h">Story 9:16</option></select></div></div>
- <div class="act" style="margin-top:6px"><button class="s" onclick="nextSun()">Dimanche prochain</button></div>
- <label style="display:flex;gap:8px;align-items:center;text-transform:none;font-size:14px;letter-spacing:0;color:var(--t)"><input type="checkbox" id="wxon" checked style="width:auto"> ☀️ Afficher la météo prévue (Lys-lez-Lannoy, annonce uniquement)</label><div class="st" id="wxs"></div>
+ <div class="act" style="margin-top:6px"><button class="s" onclick="nextSun()">Prochain dimanche ou férié</button></div>
+ <label style="display:flex;gap:8px;align-items:center;text-transform:none;font-size:14px;letter-spacing:0;color:var(--t)"><input type="checkbox" id="wxon" checked style="width:auto"> Afficher la météo prévue (Lys-lez-Lannoy, annonce uniquement)</label><div class="st" id="wxs"></div>
  <div class="st" id="stat">Connexion à l'agenda…</div>
  <label>Sorties de ce jour (coche celles à publier)</label><div id="evs"></div>
 </div>
 
 <div class="card">
  <label>Participants (facultatif — seuls les champs remplis s'affichent)</label>
- <div class="r5"><input id="nR" type="number" min="0" placeholder="🔵 Route"><input id="nV" type="number" min="0" placeholder="🟢 VTT"><input id="nG" type="number" min="0" placeholder="🟠 Gravel"><input id="nM" type="number" min="0" placeholder="🥾 Marche"><input id="nT" type="number" min="0" placeholder="👥 Total"></div>
+ <div class="r5"><input id="nR" type="number" min="0" placeholder="Route"><input id="nV" type="number" min="0" placeholder="VTT"><input id="nG" type="number" min="0" placeholder="Gravel"><input id="nM" type="number" min="0" placeholder="Marche"><input id="nT" type="number" min="0" placeholder="Total"></div>
  <label>Palette de couleurs</label><select id="pal"><option value="anthracite">Anthracite (neutre, uni)</option><option value="bleu">Bleu doux (pastel)</option><option value="sauge">Sauge (pastel)</option><option value="vif">Intense (ancienne version)</option></select>
  <label>Lieu de RDV habituel (remplace « Lys-lez-Lannoy » seul ou vide)</label><input id="rdv">
  <div class="r2"><div><label>Contact (en bas du visuel)</label><input id="ct" placeholder="Écrivez-nous en message privé sur notre page Facebook ou Instagram"></div><div><label>Photos (facultatif, plusieurs possibles)</label><input id="ph" type="file" accept="image/*" multiple></div></div>
 </div>
 
-<div class="card"><div class="seg" style="margin-bottom:10px"><button id="p-one" class="on" onclick="setPub('one')">🖼️ Image unique</button><button id="p-car" onclick="setPub('car')">🎠 Carrousel Instagram</button></div>
+<div class="card"><div class="seg" style="margin-bottom:10px"><button id="p-one" class="on" onclick="setPub('one')">Image unique</button><button id="p-car" onclick="setPub('car')">Carrousel Instagram</button></div>
  <canvas id="cv"></canvas><div id="slides" style="display:none"></div><div class="st" id="cst"></div><div class="st" id="chk"></div>
- <div class="act"><button onclick="openPv()" style="flex-basis:100%">🔍 Aperçu de la publication complète (image + légende)</button><button onclick="dl()" id="bdl">⬇️ Télécharger l'image</button><button onclick="sh()">📤 Partager</button></div>
+ <div class="act"><button onclick="openPv()" style="flex-basis:100%">Aperçu de la publication complète (image + légende)</button><button onclick="dl()" id="bdl">Télécharger l'image</button><button onclick="sh()">Partager</button></div>
  <label>Légende (modifiable)</label><textarea id="cap"></textarea>
- <div class="act"><button onclick="cpl()">📋 Copier la légende</button><button class="s" onclick="wa()">💬 Texte → WhatsApp</button><button class="s" onclick="mk(true)">🎲 Autre formulation</button></div>
- <div class="st">ℹ️ « Partager » envoie surtout l'image : Facebook, Messenger et WhatsApp ignorent souvent le texte joint. La légende est donc copiée automatiquement : il suffit de la coller (appui long → Coller) dans le message ou la publication.</div>
+ <div class="act"><button onclick="cpl()">Copier la légende</button><button class="s" onclick="wa()">Envoyer le texte par WhatsApp</button><button class="s" onclick="mk(true)">Autre formulation</button></div>
+ <div class="st">« Partager » envoie surtout l'image : Facebook, Messenger et WhatsApp ignorent souvent le texte joint. La légende est donc copiée automatiquement : il suffit de la coller (appui long, puis Coller) dans le message ou la publication.</div>
  <div class="st">Astuce : publie via Meta Business Suite pour programmer Facebook + Instagram à l'avance. Pense à vérifier le droit à l'image des personnes photographiées.</div>
 </div>
 </div>
@@ -65,7 +65,7 @@ const DC={VTT:['#3ddc84','VTT'],Route:['#4aa3ff','Route'],Gravel:['#ff9f1c','Gra
 const URL_FB='https://www.facebook.com/LysCycloleclub',URL_IG='https://www.instagram.com/lyscycloleclub/';
 const TAGS='#LysCyclo #LysLezLannoy #Cyclotourisme #VTT #Route #Gravel';
 const CT0='Écrivez-nous en message privé sur notre page Facebook ou Instagram';
-const WMO=c=>c===0?['☀️','Ciel dégagé']:c<=2?['🌤️','Éclaircies']:c===3?['☁️','Ciel couvert']:c<=48?['🌫️','Brouillard']:c<=57?['🌦️','Bruine']:c<=67?['🌧️','Pluie']:c<=77?['❄️','Neige']:c<=82?['🌦️','Averses']:c<=86?['❄️','Averses de neige']:['⛈️','Orages'];
+const WMO=c=>c===0?'Ciel dégagé':c<=2?'Éclaircies':c===3?'Ciel couvert':c<=48?'Brouillard':c<=57?'Bruine':c<=67?'Pluie':c<=77?'Neige':c<=82?'Averses':c<=86?'Averses de neige':'Orages';
 const RDV0='Parking face au Stade Jean Cholle, situé au 79 Rue du Colisée, 59390 Lys-lez-Lannoy';
 const nn=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const lieu=s=>{const n=nn(s);return(!n||n==='LYSLEZLANNOY'||n==='LYS'||n==='59390LYSLEZLANNOY')?($('rdv').value||RDV0):s};
@@ -79,6 +79,7 @@ const PALS={
 const P=()=>PALS[$('pal').value]||PALS.anthracite;
 let EV=[],SEL=new Set(),mode='ann',variant=0,bg=null,logoImg=null,pub='one',PH=[];
 const iso=d=>d.toLocaleDateString('sv-SE'),fh=s=>s?String(s).replace(/^0/,'').replace(':','h'):'';
+const cap1=x=>String(x||'').charAt(0).toUpperCase()+String(x||'').slice(1);
 const arr=x=>x?(Array.isArray(x)?x:Object.values(x)):[];
 const loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 const dateTxt=()=>new Date($('dt').value+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
@@ -104,26 +105,30 @@ function rebuild(){const c=cfgGet(),out=[],have=new Set();
   EVraw.forEach(v=>{have.add(v.id);if(v.supprime)return;
     if(v.auto&&!v.autoMod&&v.date&&v.disciplines&&v.disciplines[0]&&c.actif!==false)out.push({...v,...autoEv(v.date,v.disciplines[0],c),id:v.id,auto:true});else out.push(v)});
   if(c.actif!==false){const t=new Date(),jfc={};
-    for(let i=0;i<=400;i++){const dt=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),ds=isoL(dt),y=dt.getFullYear(),jf=jfc[y]||(jfc[y]=getJF(y));
+    for(let i=-60;i<=400;i++){const dt=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),ds=isoL(dt),y=dt.getFullYear(),jf=jfc[y]||(jfc[y]=getJF(y));
       if(dt.getDay()!==0&&!jf.has(ds))continue;
       [['VTT',c.vtt],['Route',c.route]].forEach(([d,k])=>{if(k.actif===false||have.has('auto_'+d+'_'+ds))return;out.push({...autoEv(ds,d,c),virtual:true})})}}
   EV=out;$('stat').innerHTML='Agenda connecté'+(cfgErr?' · <span class="warn">réglages des sorties club illisibles (valeurs par défaut utilisées)</span>':'');list()}
 onValue(ref(db,'evenements'),s=>{EVraw=Object.entries(s.val()||{}).map(([id,e])=>({id,...e}));rebuild()},e=>{$('stat').innerHTML='<span class="warn">Agenda inaccessible : '+e.message+'</span>'});
 onValue(ref(db,'config/clubSorties'),s=>{CFG=s.exists()?s.val():null;cfgErr=false;rebuild()},()=>{CFG=null;cfgErr=true;rebuild()});
-window.nextSun=()=>{const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7||7));$('dt').value=iso(d);SEL=new Set();list();wx()};
+let dtManual=false;
+const isSF=d=>d.getDay()===0||getJF(d.getFullYear()).has(isoL(d));
+const defDate=m=>{const d=new Date();d.setHours(12,0,0,0);if(m==='ret'){for(let i=0;i<30&&!isSF(d);i++)d.setDate(d.getDate()-1)}else{do{d.setDate(d.getDate()+1)}while(!isSF(d))}return d};
+window.nextSun=()=>{dtManual=false;$('dt').value=iso(defDate(mode));SEL=new Set();list();wx()};
 async function wx(){
-  WX=null;const d=$('dt').value,n=Math.round((new Date(d+'T12:00')-new Date(iso(new Date())+'T12:00'))/864e5);
+  WX=null;if(mode==='ret'){$('wxs').textContent='Retour de sortie : vérifiez la date ci-dessus (proposée : dernier dimanche ou jour férié).';return mk()}
+  const d=$('dt').value,n=Math.round((new Date(d+'T12:00')-new Date(iso(new Date())+'T12:00'))/864e5);
   if(!d||n<0||n>15){$('wxs').textContent='Météo disponible de aujourd\'hui à J+15 seulement.';return mk()}
   $('wxs').textContent='Météo en cours de chargement…';
   try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.66&longitude=3.21&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FParis&start_date='+d+'&end_date='+d),q=(await r.json()).daily;
     WX={code:q.weathercode[0],tmax:Math.round(q.temperature_2m_max[0]),tmin:Math.round(q.temperature_2m_min[0]),rain:q.precipitation_probability_max[0]??0,wind:Math.round(q.wind_speed_10m_max[0])};
-    $('wxs').textContent=WMO(WX.code).join(' ')+' · '+WX.tmax+'°/'+WX.tmin+'° · vent '+WX.wind+' km/h · pluie '+WX.rain+' %';
+    $('wxs').textContent=WMO(WX.code)+' · '+WX.tmax+'°/'+WX.tmin+'° · vent '+WX.wind+' km/h · pluie '+WX.rain+' %';
   }catch(e){$('wxs').textContent='Météo indisponible pour le moment.'}
   mk();
 }
 const wxOn=()=>mode==='ann'&&$('wxon').checked&&WX;
-const wxTip=()=>{const a=[];if(WX.tmin<=5)a.push('🧤 Pensez aux gants');if(WX.rain>=50)a.push('🧥 Prévoyez la veste de pluie');if(WX.wind>=30)a.push('💨 Ça va souffler : on roule groupés');return a.join(' · ')};
-window.setMode=m=>{mode=m;$('m-ann').className=m==='ann'?'on':'';$('m-ret').className=m==='ret'?'on':'';mk()};
+const wxTip=()=>{const a=[];if(WX.tmin<=5)a.push('Pensez aux gants.');if(WX.rain>=50)a.push('Prévoyez la veste de pluie.');if(WX.wind>=30)a.push('Ça va souffler, nous roulerons groupés.');return a.join(' ')};
+window.setMode=m=>{mode=m;$('m-ann').className=m==='ann'?'on':'';$('m-ret').className=m==='ret'?'on':'';if(!dtManual){$('dt').value=iso(defDate(m));SEL=new Set();wx();list()}else{wx();mk()}};
 function block(e){
   const ext=e.organisateur&&!/lys/i.test(e.organisateur),fm=arr(e.formules).filter(f=>f&&DC[f.d]);
   const fall=(e.disciplines||[]).filter(d=>DC[d]).map(d=>({d}));
@@ -133,7 +138,6 @@ function block(e){
 }
 function list(){
   const d=$('dt').value,day=EV.filter(e=>e.date===d).sort((a,b)=>(a.heure||'').localeCompare(b.heure||''));
-  if(!SEL.size&&window.PRE_EVT&&day.some(e=>e.id===window.PRE_EVT)){SEL.add(window.PRE_EVT);window.PRE_EVT=null;}
   if(!SEL.size)day.forEach(e=>{if(e.type==='sportif')SEL.add(e.id)});
   $('evs').innerHTML=day.length?day.map(e=>`<div class="ev"><input type="checkbox" data-i="${e.id}" ${SEL.has(e.id)?'checked':''}><div><b>${esc(e.nom)}</b><br><small>${esc((e.disciplines||[]).join(' · '))} ${fh(e.rdvHeure||e.heure)} — ${esc(e.rdvLieu||e.lieu||'')}</small></div></div>`).join(''):'<div class="st">Aucune sortie ce jour-là dans l\'agenda.</div>';
   $('evs').querySelectorAll('input').forEach(c=>c.onchange=()=>{c.checked?SEL.add(c.dataset.i):SEL.delete(c.dataset.i);mk()});mk();
@@ -144,18 +148,19 @@ const sel=()=>{const E=EV.filter(e=>SEL.has(e.id)&&e.date===$('dt').value).sort(
   if(grp.length){const bs=grp.map(block),O=['Route','VTT','Gravel','Marche'],rows=bs.flatMap(b=>b.rows).sort((a,b)=>O.indexOf(a.d)-O.indexOf(b.d));
     bl.unshift({...bs[0],nom:'Sortie club',rows,cL:rows.length&&rows.every(r=>r.l&&r.l===rows[0].l)?rows[0].l:''})}
   return bl};
-const stats=()=>[['nR','🔵','routier','routiers'],['nV','🟢','vététiste','vététistes'],['nG','🟠','gravelist','gravelistes'],['nM','🥾','marcheur','marcheurs'],['nT','👥','participant','participants']].map(([i,ic,s,p])=>{const v=parseInt($(i).value);return v>0?{ic,t:v+' '+(v>1?p:s)}:null}).filter(Boolean);
+const stats=()=>[['nR','routier','routiers'],['nV','vététiste','vététistes'],['nG','gravelist','gravelistes'],['nM','marcheur','marcheurs'],['nT','participant','participants']].map(([i,s,p])=>{const v=parseInt($(i).value);return v>0?{k:i,t:v+' '+(v>1?p:s)}:null}).filter(Boolean);
 
 // ── Légende ──
 window.mk=(re)=>{
-  if(re===true)variant++;const B=sel(),S=stats(),J=jour(),v=variant;
-  const intro=mode==='ann'?[`Ce ${J}, on roule ensemble ! 🚴`,`${J} : rendez-vous, la bonne humeur est au programme ! 😄`,`Envie de bouger dans la convivialité ? Voici notre programme du ${J} ! 🔥`]:[`Quel beau ${J} ensemble ! Merci à toutes et tous 🙌`,`Encore une belle sortie dans la joie et la bonne humeur ! 😄`,`${J} réussi : des sourires, des kilomètres, des copains ! 🚴`];
-  let t=intro[v%intro.length]+'\n'+(pub==='car'?'👉 Faites défiler pour découvrir le programme !\n':'');
-  if(mode==='ann'){t+='\n📅 '+dateTxt()+'\n';B.forEach(b=>{t+='\n'+(b.ext?'🏅 ':'🚴 ')+b.nom+(b.ext&&b.org?' (organisé par '+b.org+')':'')+'\n'+(b.cL?'📍 '+b.cL+'\n':'');b.rows.forEach(r=>{t+=`${DC[r.d][1]==='VTT'?'🟢':r.d==='Route'?'🔵':r.d==='Gravel'?'🟠':'🥾'} ${r.d}${r.km?' '+r.km+' km':''} — RDV ${r.h||'à confirmer'}${!b.cL&&r.l?' · '+r.l:''}\n`});if(!b.rows.length)t+=`RDV ${b.h||''} · ${b.l}\n`;if(b.insc)t+='👉 Infos / inscription : '+b.insc+'\n';else if(b.fb)t+='🔗 '+b.fb+'\n'});}
-  if(wxOn()){const w=WMO(WX.code),tp=wxTip();t+=`\n${w[0]} Météo prévue : ${w[1].toLowerCase()}, ${WX.tmax}°/${WX.tmin}°, vent ${WX.wind} km/h, pluie ${WX.rain} %${tp?'\n'+tp:''}\n`}
-  if(S.length)t+='\n'+S.map(s=>s.ic+' '+s.t).join('\n')+'\n';
-  t+=['\n💬 Envie d\'essayer ? À votre rythme, on vous accueille avec le sourire !','\n💬 Une question ? Un premier essai ? Un petit message et on s\'occupe du reste !','\n💬 Rejoignez-nous pour une sortie d\'essai : à votre rythme, dans la bonne humeur !'][v%3];
-  t+='\n📩 '+($('ct').value||CT0)+' :\n👍 Facebook : '+URL_FB+'\n📸 Instagram : '+URL_IG;
+  if(re===true)variant++;const B=sel(),S=stats(),J=jour(),Jc=cap1(J),v=variant,jn=l=>l.length>1?l.slice(0,-1).join(', ')+' et '+l[l.length-1]:(l[0]||'');
+  const intro=mode==='ann'?[`Ce ${J}, rendez-vous pour pédaler ensemble. Voici le programme.`,`${Jc} approche et les vélos commencent à s'impatienter. Voici ce qui est prévu.`,`Envie de bouger en bonne compagnie ? Voici notre programme du ${J}.`]:[`${Jc}, nous avons pédalé, ri et refait le monde. Merci à toutes et à tous.`,`Encore un beau ${J} partagé. Merci à celles et ceux qui étaient là, et à bientôt pour les autres.`,`${Jc} : des kilomètres, des sourires, et quelques jambes un peu lourdes au réveil.`];
+  let t=intro[v%intro.length]+'\n'+(pub==='car'?'Faites défiler pour '+(mode==='ann'?'découvrir le programme.':'voir les photos.')+'\n':'');
+  if(mode==='ann'){t+='\n'+cap1(dateTxt())+'\n';B.forEach(b=>{t+='\n'+b.nom+(b.ext&&b.org?' (organisé par '+b.org+')':'')+'\n'+(b.cL?'Rendez-vous : '+b.cL+'\n':'');b.rows.forEach(r=>{t+=`${r.d}${r.km?' '+r.km+' km':''}, départ ${r.h||'à confirmer'}${!b.cL&&r.l?' ('+r.l+')':''}\n`});if(!b.rows.length)t+=`Départ ${b.h||'à confirmer'}${b.l?' : '+b.l:''}\n`;if(b.insc)t+='Infos et inscription : '+b.insc+'\n';else if(b.fb)t+='Plus d\'infos : '+b.fb+'\n'});}
+  if(wxOn()){const tp=wxTip();t+=`\nMétéo annoncée : ${WMO(WX.code).toLowerCase()}, ${WX.tmax}° / ${WX.tmin}°, vent ${WX.wind} km/h, ${WX.rain} % de risque de pluie.${tp?' '+tp:''}\n`}
+  if(S.length){const tot=S.find(s=>s.k==='nT'),pt=S.filter(s=>s.k!=='nT').map(s=>s.t);
+    t+='\n'+(mode==='ret'?(tot?'Nous étions '+tot.t.replace(/ participants?$/,'')+(pt.length?', dont '+jn(pt):'')+'.':'Au compteur du jour : '+jn(pt)+'.'):'À ce jour : '+jn(S.map(s=>s.t))+'.')+'\n'}
+  t+='\n'+['Envie d\'essayer ? Venez comme vous êtes, à votre rythme. Le seul chrono qui compte, c\'est celui de la pause café.','Une question, un premier essai ? Un petit message et nous vous répondons avec plaisir.','Curieux de nous rejoindre ? Une sortie d\'essai ne vous engage à rien, sauf peut-être à revenir.'][v%3];
+  t+='\n\n'+($('ct').value||CT0)+' :\nFacebook : '+URL_FB+'\nInstagram : '+URL_IG;
   $('cap').value=t+'\n\n'+TAGS;fitCap();draw();
 };
 
@@ -164,7 +169,7 @@ function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
 function fit(c,t,w){const o=t;while(t.length>3&&c.measureText(t).width>w)t=t.slice(0,-2);if(t!==o){t=t.trim()+'…';WARN.push('Texte raccourci : « '+o.slice(0,45)+(o.length>45?'…':'')+' »')}return t}
 async function draw(){
   WARN=[];if(pub==='car')return drawCar();
-  $('cv').style.display='block';$('slides').style.display='none';$('cst').textContent='';$('bdl').textContent='⬇️ Télécharger l\'image';
+  $('cv').style.display='block';$('slides').style.display='none';$('cst').textContent='';$('bdl').textContent='Télécharger l\'image';
   const [W,H]=FM[$('fmt').value],cv=$('cv'),c=cv.getContext('2d');cv.width=W;cv.height=H;
   if(!logoImg)logoImg=await loadImg(LOGO);
   const B=sel(),S=stats(),X=60;
@@ -178,18 +183,18 @@ async function draw(){
   c.fillStyle=P().t;c.font='800 '+(H>1500?76:68)+'px system-ui,sans-serif';c.fillText(mode==='ann'?'Au programme !':'Merci à tous !',W-X,50+lh*.42+82);c.textAlign='left';
   let y=50+lh+30;
   const chips=(L,bgc,sz)=>{sz=sz||34;c.font='700 '+sz+'px system-ui,sans-serif';let x=X;L.forEach(s=>{const w=c.measureText(s).width+36;if(x+w>W-X){x=X;y+=sz*1.9}rr(c,x,y,w,sz*1.5,sz*.75);c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.stroke();c.fillStyle=P().t;c.fillText(s,x+18,y+sz*1.08);x+=w+12});y+=sz*2.2};
-  if(wxOn())chips([WMO(WX.code)[0]+' '+WX.tmax+'°/'+WX.tmin+'°','💨 '+WX.wind+' km/h','🌧 '+WX.rain+' %'],P().chipW,42);
-  if(S.length)chips(S.map(s=>s.ic+' '+s.t),P().chip,30);
+  if(wxOn())chips([WMO(WX.code)+', '+WX.tmax+'° / '+WX.tmin+'°','Vent '+WX.wind+' km/h','Pluie '+WX.rain+' %'],P().chipW,38);
+  if(S.length)chips(S.map(s=>s.t),P().chip,30);
   const foot=H-250,avail=foot-y-10;
   for(const b of B)b._im=(b.ext&&b.img)?await loadImg(b.img):null;
-  const meas=(b,s)=>{c.font='500 '+Math.round(30*s)+'px system-ui,sans-serif';const tw=W-2*X-(b._im?190:0)-52,cl=b.cL?wrapT(c,'📍 '+b.cL,tw,3):[],rows=(b.rows.length?b.rows:[{d:null,km:'',h:b.h,l:b.l}]).map(r=>({r,L:wrapT(c,'🕗 '+(r.h||'à confirmer')+(b.cL?'':'   📍 '+r.l),tw-30,3)}));
+  const meas=(b,s)=>{c.font='500 '+Math.round(30*s)+'px system-ui,sans-serif';const tw=W-2*X-(b._im?190:0)-52,cl=b.cL?wrapT(c,'Rendez-vous : '+b.cL,tw,3):[],rows=(b.rows.length?b.rows:[{d:null,km:'',h:b.h,l:b.l}]).map(r=>({r,L:wrapT(c,'Départ '+(r.h||'à confirmer')+(b.cL?'':' · '+r.l),tw-30,3)}));
     return{tw,cl,rows,h:18+54*s+(b.ext?36*s:0)+(cl.length?cl.length*38*s+8:0)+rows.reduce((n,o)=>n+46*s+o.L.length*38*s+14,0)+8}};
   let s=1.5;const tot=k=>B.reduce((n,b)=>n+meas(b,k).h+14,0);while(s>.55&&tot(s)>avail)s-=.05;y+=Math.max(0,avail-tot(s))*.3;
   for(const b of B){const m=meas(b,s);
     if(b!==B[0]){c.fillStyle='rgba(255,255,255,.3)';c.fillRect(X,y-7,W-2*X,2)}
     if(b._im){const q=Math.min(160,m.h-20),k=Math.max(q/b._im.width,q/b._im.height);c.save();rr(c,W-X-q-14,y+10,q,q,14);c.clip();c.drawImage(b._im,W-X-q-14+(q-b._im.width*k)/2,y+10+(q-b._im.height*k)/2,b._im.width*k,b._im.height*k);c.restore()}
     let cy=y+18,fs=Math.round(44*s);c.fillStyle=P().t;c.font='800 '+fs+'px system-ui,sans-serif';while(fs>26&&c.measureText(b.nom).width>m.tw){fs-=2;c.font='800 '+fs+'px system-ui,sans-serif'}c.fillText(fit(c,b.nom,m.tw),X+26,cy+40*s);cy+=54*s;
-    if(b.ext){c.fillStyle=P().acc;c.font='600 '+Math.round(26*s)+'px system-ui,sans-serif';c.fillText(fit(c,'🏅 '+(b.cat||'Rando')+' · '+(b.org||''),m.tw),X+26,cy+22*s);cy+=36*s}
+    if(b.ext){c.fillStyle=P().acc;c.font='600 '+Math.round(26*s)+'px system-ui,sans-serif';c.fillText(fit(c,(b.cat||'Rando')+' · '+(b.org||''),m.tw),X+26,cy+22*s);cy+=36*s}
     if(m.cl.length){c.fillStyle=P().sub;c.font='500 '+Math.round(30*s)+'px system-ui,sans-serif';m.cl.forEach((l,i)=>c.fillText(l,X+26,cy+(i+.8)*38*s));cy+=m.cl.length*38*s+8}
     m.rows.forEach(o=>{const r=o.r;if(r.d){c.fillStyle=P().dc[r.d];c.beginPath();c.arc(X+44,cy+24*s,13*s,0,7);c.fill()}
       c.fillStyle=P().t;c.font='700 '+Math.round(36*s)+'px system-ui,sans-serif';c.fillText(r.d?DC[r.d][1]+(r.km?' · '+r.km+' km':''):'RDV',X+Math.round(60+16*s),cy+32*s);cy+=46*s;
@@ -212,42 +217,42 @@ function wrapT(x,t,w,n){const ln=[];let cur='';String(t).split(' ').forEach(a=>{
 function pager(c,i,n){const x=c.getContext('2d');for(let k=0;k<n;k++){x.fillStyle=k===i?P().t:'rgba(255,255,255,.35)';x.beginPath();x.arc(c.width/2+(k-(n-1)/2)*34,c.height-42,k===i?10:7,0,7);x.fill()}}
 function corner(c,w){if(logoImg)c.getContext('2d').drawImage(tint(logoImg,w,'#F7BA00'),60,50)}
 async function drawCar(){
-  $('cv').style.display='none';$('slides').style.display='grid';$('bdl').textContent='⬇️ Télécharger les images';
+  $('cv').style.display='none';$('slides').style.display='grid';$('bdl').textContent='Télécharger les images';
   if(!logoImg)logoImg=await loadImg(LOGO);
   const B=sel(),S=stats(),slides=[],ord=['Route','VTT','Gravel','Marche'],dd=dateTxt();
   const any=B.reduce((a,b)=>a.concat(b.rows.map(r=>r.d)),[]);
   // 1) couverture
   slides.push(async c=>{const x=c.getContext('2d'),W=c.width,H=c.height;back(c,PH[0]);corner(c,380);let y=50+Math.round(380*(logoImg?logoImg.height/logoImg.width:.54))+90;
     x.fillStyle='#F7BA00';x.font='700 40px system-ui,sans-serif';x.fillText(dd.toUpperCase(),60,y);x.fillStyle=P().t;x.font='800 104px system-ui,sans-serif';x.fillText(mode==='ann'?'Au programme !':'Merci à tous !',60,y+115);y+=190;
-    if(mode==='ann'){const ds=ord.filter(d=>any.includes(d));if(ds.length)y=row(c,y,ds.map(d=>({Route:'🔵',VTT:'🟢',Gravel:'🟠',Marche:'🥾'}[d])+' '+d),P().chip,44);if(wxOn())y=row(c,y,[WMO(WX.code)[0]+' '+WX.tmax+'°/'+WX.tmin+'°','💨 '+WX.wind+' km/h','🌧 '+WX.rain+' %'],P().chipW,54)}
-    if(S.length)y=row(c,y,S.map(s=>s.ic+' '+s.t),P().chip,mode==='ret'?48:40);
-    x.beginPath();x.roundRect(60,H-190,W-120,96,48);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.stroke();x.fillStyle=P().t;x.font='700 40px system-ui,sans-serif';x.fillText(mode==='ann'?'Faites défiler pour le détail ➡️':'Faites défiler pour les photos ➡️',100,H-128)});
+    if(mode==='ann'){const ds=ord.filter(d=>any.includes(d));if(ds.length)y=row(c,y,ds,P().chip,44);if(wxOn())y=row(c,y,[WMO(WX.code)+', '+WX.tmax+'° / '+WX.tmin+'°','Vent '+WX.wind+' km/h','Pluie '+WX.rain+' %'],P().chipW,54)}
+    if(S.length)y=row(c,y,S.map(s=>s.t),P().chip,mode==='ret'?48:40);
+    x.beginPath();x.roundRect(60,H-190,W-120,96,48);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.stroke();x.fillStyle=P().t;x.font='700 40px system-ui,sans-serif';x.fillText(mode==='ann'?'Faites défiler pour le détail':'Faites défiler pour les photos',100,H-128)});
   // 2) une diapo par discipline (annonce)
   if(mode==='ann'){
     for(const d of ord){const it=[];B.forEach(b=>b.rows.filter(r=>r.d===d).forEach(r=>it.push({b,r})));if(!it.length)continue;
       slides.push(async c=>{const x=c.getContext('2d'),W=c.width,H=c.height;back(c,null);corner(c,220);const col=P().dc[d];
         x.fillStyle=col;x.beginPath();x.arc(92,238,26,0,7);x.fill();x.fillStyle=P().t;x.font='800 118px system-ui,sans-serif';x.fillText(d.toUpperCase(),138,278);x.fillStyle='#F7BA00';x.font='700 36px system-ui,sans-serif';x.fillText(dd.toUpperCase(),60,340);
         const top=390,av=H-top-110,ims=await Promise.all(it.map(({b})=>b.ext&&b.img?loadImg(b.img):null));
-        const hOf=(i,s)=>{const {b,r}=it[i],tw=W-120-(ims[i]?200:0)-50;x.font='500 '+Math.round(38*s)+'px system-ui,sans-serif';const L=wrapT(x,'📍 '+(r.l||''),tw,4);return{L,tw,h:30+56*s+(b.ext?40*s:0)+84*s+66*s+L.length*46*s+26}};
+        const hOf=(i,s)=>{const {b,r}=it[i],tw=W-120-(ims[i]?200:0)-50;x.font='500 '+Math.round(38*s)+'px system-ui,sans-serif';const L=wrapT(x,'Rendez-vous : '+(r.l||''),tw,4);return{L,tw,h:30+56*s+(b.ext?40*s:0)+84*s+66*s+L.length*46*s+26}};
         let s=1.4;while(s>.55&&it.reduce((n,_,i)=>n+hOf(i,s).h+16,0)>av)s-=.05;let y=top;
         for(let i=0;i<it.length;i++){const {b,r}=it[i],o=hOf(i,s),im=ims[i];
           if(i>0){x.fillStyle='rgba(255,255,255,.3)';x.fillRect(60,y-8,W-120,2)}
           if(im){const q=Math.min(170,o.h-24),k=Math.max(q/im.width,q/im.height);x.save();x.beginPath();x.roundRect(W-60-q-16,y+12,q,q,16);x.clip();x.drawImage(im,W-60-q-16+(q-im.width*k)/2,y+12+(q-im.height*k)/2,im.width*k,im.height*k);x.restore()}
           let cy=y+30,fs=Math.round(46*s);x.fillStyle=P().t;x.font='800 '+fs+'px system-ui,sans-serif';while(fs>28&&x.measureText(b.nom).width>o.tw){fs-=2;x.font='800 '+fs+'px system-ui,sans-serif'}x.fillText(wrapT(x,b.nom,o.tw,1)[0],90,cy+40*s);cy+=56*s;
-          if(b.ext){x.fillStyle=P().acc;x.font='600 '+Math.round(28*s)+'px system-ui,sans-serif';x.fillText(wrapT(x,'🏅 '+(b.cat||'Rando')+' · '+(b.org||''),o.tw,1)[0],90,cy+26*s);cy+=40*s}
+          if(b.ext){x.fillStyle=P().acc;x.font='600 '+Math.round(28*s)+'px system-ui,sans-serif';x.fillText(wrapT(x,(b.cat||'Rando')+' · '+(b.org||''),o.tw,1)[0],90,cy+26*s);cy+=40*s}
           x.fillStyle=col;x.font='800 '+Math.round(70*s)+'px system-ui,sans-serif';x.fillText(r.km?r.km+' km':'Parcours libre',90,cy+58*s);cy+=84*s;
-          x.fillStyle=P().t;x.font='700 '+Math.round(52*s)+'px system-ui,sans-serif';x.fillText('🕗 '+(r.h||'à confirmer'),90,cy+44*s);cy+=66*s;
+          x.fillStyle=P().t;x.font='700 '+Math.round(52*s)+'px system-ui,sans-serif';x.fillText('Départ '+(r.h||'à confirmer'),90,cy+44*s);cy+=66*s;
           x.fillStyle=P().sub;x.font='500 '+Math.round(38*s)+'px system-ui,sans-serif';o.L.forEach((l,k)=>x.fillText(l,90,cy+(k+.8)*46*s));y+=o.h+16}})}
     const oth=B.filter(b=>!b.rows.length);
-    if(oth.length)slides.push(async c=>{const x=c.getContext('2d'),W=c.width;back(c,null);corner(c,220);x.fillStyle=P().t;x.font='800 92px system-ui,sans-serif';x.fillText('Aussi ce jour-là',60,300);let y=380;oth.forEach(b=>{x.fillStyle=P().t;x.font='800 48px system-ui,sans-serif';x.fillText(wrapT(x,b.nom,W-200,1)[0],90,y+75);x.fillStyle=P().sub;x.font='500 38px system-ui,sans-serif';x.fillText('🕗 '+(b.h||'')+'   📍 '+wrapT(x,b.l,W-420,1)[0],90,y+140);y+=220})});
+    if(oth.length)slides.push(async c=>{const x=c.getContext('2d'),W=c.width;back(c,null);corner(c,220);x.fillStyle=P().t;x.font='800 92px system-ui,sans-serif';x.fillText('Aussi ce jour-là',60,300);let y=380;oth.forEach(b=>{x.fillStyle=P().t;x.font='800 48px system-ui,sans-serif';x.fillText(wrapT(x,b.nom,W-200,1)[0],90,y+75);x.fillStyle=P().sub;x.font='500 38px system-ui,sans-serif';x.fillText((b.h?'Départ '+b.h+' · ':'')+wrapT(x,b.l,W-420,1)[0],90,y+140);y+=220})});
   }else{
     PH.slice(1,8).forEach(im=>slides.push(async c=>{const x=c.getContext('2d'),W=c.width,H=c.height;back(c,null);const k=Math.max(W/im.width,H/im.height);x.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);const o=x.createLinearGradient(0,H-300,0,H);o.addColorStop(0,`rgba(${P().ovc},0)`);o.addColorStop(1,`rgba(${P().ovc},.9)`);x.fillStyle=o;x.fillRect(0,H-300,W,300);corner(c,220);x.fillStyle=P().t;x.font='700 38px system-ui,sans-serif';x.fillText(dd.charAt(0).toUpperCase()+dd.slice(1)+' · Lys Cyclo',60,H-90)}));
-    if(PH.length<2)$('cst').textContent='📸 Ajoute plusieurs photos : chacune devient une diapo du carrousel.';
+    if(PH.length<2)$('cst').textContent='Ajoute plusieurs photos : chacune devient une diapo du carrousel.';
   }
   // dernière diapo : invitation
   slides.push(async c=>{const x=c.getContext('2d'),W=c.width,H=c.height;back(c,null);if(logoImg){const w=560,h=w*logoImg.height/logoImg.width;x.drawImage(tint(logoImg,w,'#F7BA00'),(W-w)/2,90)}
     x.textAlign='center';x.fillStyle=P().t;x.font='800 92px system-ui,sans-serif';x.fillText('Envie d\'essayer ?',W/2,H*.45);    x.fillStyle=P().t;x.font='600 42px system-ui,sans-serif';wrapT(x,$('ct').value||CT0,W-200,3).forEach((l,i)=>x.fillText(l,W/2,H*.45+110+i*56));
-    x.beginPath();x.roundRect(80,H-300,W-160,170,30);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.stroke();x.fillStyle=P().t;x.font='700 40px system-ui,sans-serif';x.fillText('👍 facebook.com/LysCycloleclub',W/2,H-225);x.fillText('📸 instagram.com/lyscycloleclub',W/2,H-160);x.textAlign='left'});
+    x.beginPath();x.roundRect(80,H-300,W-160,170,30);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.stroke();x.fillStyle=P().t;x.font='700 40px system-ui,sans-serif';x.fillText('Facebook : LysCycloleclub',W/2,H-225);x.fillText('Instagram : lyscycloleclub',W/2,H-160);x.textAlign='left'});
   const box=$('slides');box.innerHTML='';const n=Math.min(10,slides.length);CAR=[];
   for(let i=0;i<n;i++){const c=cvs();await slides[i](c);pager(c,i,n);CAR.push(c);const d=document.createElement('div');d.appendChild(c);d.appendChild(document.createTextNode('Diapo '+(i+1)+'/'+n));box.appendChild(d)}
   if(slides.length>10)$('cst').textContent='Instagram limite à 10 diapos : les suivantes ont été ignorées.';else if(PH.length>=2||mode==='ann')$('cst').textContent=n+' diapos · Format '+(CAR[0].width===CAR[0].height?'carré':'portrait 4:5')+' · à publier dans cet ordre.';
@@ -257,7 +262,7 @@ let CAR=[];
 // ── Contrôle et aperçu ──
 function dataWarn(){const a=[],B=sel();B.forEach(b=>{b.rows.forEach(r=>{if(!r.h)a.push('Heure de RDV manquante : '+r.d+' — '+b.nom);if(!r.l)a.push('Lieu manquant : '+r.d+' — '+b.nom)});if(!b.rows.length&&!b.h)a.push('Heure manquante : '+b.nom)});
   if(!B.length)a.push('Aucune sortie sélectionnée');if(mode==='ann'&&$('wxon').checked&&!WX)a.push('Météo non disponible : elle ne sera pas affichée');if(mode==='ret'&&!PH.length)a.push('Aucune photo : ajoute-en pour un retour plus vivant');if($('cap').value.length>2200)a.push('Légende trop longue pour Instagram (plus de 2200 caractères)');return a}
-function showCheck(){const a=[...new Set([...dataWarn(),...WARN])];$('chk').innerHTML=a.length?'<b style="color:#ffd9a0">⚠️ À vérifier avant publication :</b><br>'+a.map(x=>'• '+esc(x)).join('<br>'):'<span style="color:#9be3b5">✅ Contrôle automatique : rien à signaler</span>'}
+function showCheck(){const a=[...new Set([...dataWarn(),...WARN])];$('chk').innerHTML=a.length?'<b style="color:#ffd9a0">À vérifier avant publication :</b><br>'+a.map(x=>'• '+esc(x)).join('<br>'):'<span style="color:#9be3b5">Contrôle automatique : rien à signaler</span>'}
 let pvI=0;const pvList=()=>pub==='car'?CAR:[$('cv')];
 window.openPv=()=>{pvI=0;$('pv').style.display='block';document.body.style.overflow='hidden';pvR()};window.closePv=()=>{$('pv').style.display='none';document.body.style.overflow=''};
 window.pvN=d=>{const n=pvList().length;pvI=(pvI+d+n)%n;pvR()};
@@ -269,11 +274,11 @@ const avURL=()=>{const k=document.createElement('canvas');k.width=k.height=96;co
 function pvR(){const L=pvList(),c=L[pvI];if(!c){closePv();return}
   const av=avURL(),im='<img src="'+c.toDataURL('image/png')+'" style="width:100%;display:block">',
   ta='<textarea id="pvcap" oninput="pvEd(this)" style="min-height:0;border:0;border-radius:0;background:transparent;color:inherit;padding:0 14px 12px;font:15px/1.45 system-ui,sans-serif;resize:none;overflow:hidden;width:100%;display:block"></textarea>',
-  nav='<div style="position:sticky;top:0;z-index:2;background:#060c1a;padding:0 0 8px"><div class="act" style="margin:0 0 8px"><button class="s" onclick="pvBack()" style="flex:2">✏️ Modifier</button>'+(L.length>1?'<button class="s" onclick="pvN(-1)" style="min-width:0">◀</button><button class="s" disabled style="min-width:0">'+(pvI+1)+' / '+L.length+'</button><button class="s" onclick="pvN(1)" style="min-width:0">▶</button>':'')+'<button class="s" onclick="closePv()" style="min-width:0">✖</button></div><div class="seg"><button class="'+(pvS==='fb'?'on':'')+'" onclick="pvSt(\'fb\')">Facebook</button><button class="'+(pvS==='ig'?'on':'')+'" onclick="pvSt(\'ig\')">Instagram</button></div></div>',
+  nav='<div style="position:sticky;top:0;z-index:2;background:#060c1a;padding:0 0 8px"><div class="act" style="margin:0 0 8px"><button class="s" onclick="pvBack()" style="flex:2">Modifier</button>'+(L.length>1?'<button class="s" onclick="pvN(-1)" style="min-width:0">Préc.</button><button class="s" disabled style="min-width:0">'+(pvI+1)+' / '+L.length+'</button><button class="s" onclick="pvN(1)" style="min-width:0">Suiv.</button>':'')+'<button class="s" onclick="closePv()" style="min-width:0">Fermer</button></div><div class="seg"><button class="'+(pvS==='fb'?'on':'')+'" onclick="pvSt(\'fb\')">Facebook</button><button class="'+(pvS==='ig'?'on':'')+'" onclick="pvSt(\'ig\')">Instagram</button></div></div>',
   post=pvS==='fb'
-   ?'<div style="background:#fff;color:#1c1e21;border-radius:12px;overflow:hidden"><div style="display:flex;gap:10px;align-items:center;padding:12px 14px"><img src="'+av+'" style="width:42px;height:42px;border-radius:50%"><div><b>Lys Cyclo</b><div style="font-size:12px;color:#65676b">À l\'instant · 🌍</div></div></div>'+ta+im+'<div style="display:flex;justify-content:space-around;padding:10px;color:#65676b;font-weight:600;font-size:14px;border-top:1px solid #e4e6eb"><span>👍 J\'aime</span><span>💬 Commenter</span><span>↗️ Partager</span></div></div>'
-   :'<div style="background:#fff;color:#262626;border-radius:12px;overflow:hidden"><div style="display:flex;gap:10px;align-items:center;padding:10px 14px"><img src="'+av+'" style="width:34px;height:34px;border-radius:50%"><b style="font-size:14px">lyscycloleclub</b></div>'+im+'<div style="padding:10px 14px 4px;font-size:22px;letter-spacing:10px">🤍💬✈️</div>'+ta+'</div>',
-  foot='<div class="st" style="font-size:13px;margin:10px 0 6px">'+$('chk').innerHTML+'</div><div class="st" style="font-size:13px;color:var(--t)">ℹ️ <b>Voici la publication complète : image + légende.</b> Vous pouvez corriger le texte directement ici. En partageant, Facebook et Instagram ne reçoivent que l\'image : la légende est copiée pour vous, il suffit de la coller (appui long dans la zone de texte → Coller).</div><div class="act" style="position:sticky;bottom:0;background:#060c1a;padding:8px 0"><button onclick="cpl()">📋 Copier la légende</button><button onclick="sh()">📤 Partager</button><button class="s" onclick="dl()">⬇️ Télécharger</button></div>';
+   ?'<div style="background:#fff;color:#1c1e21;border-radius:12px;overflow:hidden"><div style="display:flex;gap:10px;align-items:center;padding:12px 14px"><img src="'+av+'" style="width:42px;height:42px;border-radius:50%"><div><b>Lys Cyclo</b><div style="font-size:12px;color:#65676b">À l\'instant</div></div></div>'+ta+im+'<div style="display:flex;justify-content:space-around;padding:10px;color:#65676b;font-weight:600;font-size:14px;border-top:1px solid #e4e6eb"><span>J\'aime</span><span>Commenter</span><span>Partager</span></div></div>'
+   :'<div style="background:#fff;color:#262626;border-radius:12px;overflow:hidden"><div style="display:flex;gap:10px;align-items:center;padding:10px 14px"><img src="'+av+'" style="width:34px;height:34px;border-radius:50%"><b style="font-size:14px">lyscycloleclub</b></div>'+im+'<div style="padding:10px 14px 4px;font-size:13px;font-weight:600">J\'aime  ·  Commenter  ·  Envoyer</div>'+ta+'</div>',
+  foot='<div class="st" style="font-size:13px;margin:10px 0 6px">'+$('chk').innerHTML+'</div><div class="st" style="font-size:13px;color:var(--t)"><b>Voici la publication complète : image + légende.</b> Vous pouvez corriger le texte directement ici. En partageant, Facebook et Instagram ne reçoivent que l\'image : la légende est copiée pour vous, il suffit de la coller (appui long dans la zone de texte, puis Coller).</div><div class="act" style="position:sticky;bottom:0;background:#060c1a;padding:8px 0"><button onclick="cpl()">Copier la légende</button><button onclick="sh()">Partager</button><button class="s" onclick="dl()">Télécharger</button></div>';
   $('pv').innerHTML='<div style="max-width:540px;margin:auto">'+nav+post+foot+'</div>';
   const t=$('pvcap');t.value=$('cap').value;t.style.height='auto';t.style.height=t.scrollHeight+'px'}
 document.addEventListener('keydown',e=>{if($('pv').style.display==='block'){if(e.key==='ArrowRight')pvN(1);if(e.key==='ArrowLeft')pvN(-1);if(e.key==='Escape')closePv()}});
@@ -285,15 +290,13 @@ window.dl=async()=>{if(pub==='car'){for(let i=0;i<CAR.length;i++){const a=docume
 window.flash=m=>{let d=$('flash');if(!d){d=document.createElement('div');d.id='flash';d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#f1e2c2;color:#1b1f26;font-weight:700;padding:10px 16px;border-radius:99px;z-index:99;max-width:92vw;text-align:center;font-size:14px';document.body.appendChild(d)}d.textContent=m;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',4500)};
 window.sh=async()=>{const fl=pub==='car'?await Promise.all(CAR.map(async(c,i)=>new File([await one(c)],'lys-cyclo-'+(i+1)+'.png',{type:'image/png'}))):[new File([await blob()],'lys-cyclo.png',{type:'image/png'})],d={files:fl,text:$('cap').value};
   await cp();
-  if(navigator.canShare&&navigator.canShare(d)){flash('📋 Légende copiée : collez-la dans votre message ou publication');try{await navigator.share(d)}catch(e){}}
+  if(navigator.canShare&&navigator.canShare(d)){flash('Légende copiée : collez-la dans votre message ou publication');try{await navigator.share(d)}catch(e){}}
   else flash('Partage direct indisponible ici : légende copiée. Téléchargez l\'image puis publiez-la.')};
 window.wa=()=>{window.open('https://wa.me/?text='+encodeURIComponent($('cap').value),'_blank')};
-window.cp=async()=>{try{await navigator.clipboard.writeText($('cap').value)}catch(e){$('cap').select();document.execCommand('copy')}};window.cpl=async()=>{await cp();flash('📋 Légende copiée')};
+window.cp=async()=>{try{await navigator.clipboard.writeText($('cap').value)}catch(e){$('cap').select();document.execCommand('copy')}};window.cpl=async()=>{await cp();flash('Légende copiée')};
 $('cap').addEventListener('input',fitCap);$('pal').value=localStorage.getItem('lyscom_pal')||'anthracite';$('pal').onchange=()=>{localStorage.setItem('lyscom_pal',$('pal').value);draw()};
 $('ph').onchange=async e=>{PH=(await Promise.all([...e.target.files].slice(0,8).map(f=>loadImg(URL.createObjectURL(f))))).filter(Boolean);bg=PH[0]||null;draw()};
 ['wxon'].forEach(i=>$(i).addEventListener('change',mk));['fmt','nR','nV','nG','nM','nT','ct'].forEach(i=>$(i).addEventListener('input',()=>{i==='ct'||i==='fmt'?draw():mk()}));
-$('dt').onchange=()=>{SEL=new Set();list();wx()};$('ct').value=localStorage.getItem('lyscom_ct')||CT0;$('rdv').value=localStorage.getItem('lyscom_rdv')||RDV0;$('rdv').addEventListener('input',()=>{localStorage.setItem('lyscom_rdv',$('rdv').value);mk()});$('ct').addEventListener('change',()=>localStorage.setItem('lyscom_ct',$('ct').value));
+$('dt').onchange=()=>{dtManual=true;SEL=new Set();list();wx()};$('ct').value=localStorage.getItem('lyscom_ct')||CT0;$('rdv').value=localStorage.getItem('lyscom_rdv')||RDV0;$('rdv').addEventListener('input',()=>{localStorage.setItem('lyscom_rdv',$('rdv').value);mk()});$('ct').addEventListener('change',()=>localStorage.setItem('lyscom_ct',$('ct').value));
 nextSun();
-// Lien depuis l'Agenda : #date=AAAA-MM-JJ (&evt=identifiant) pré-remplit le jour
-try{const m=/[#?&]date=(\d{4}-\d{2}-\d{2})/.exec(location.hash+location.search);if(m){$('dt').value=m[1];SEL=new Set();const e=/[#&?]evt=([^&]+)/.exec(location.hash+location.search);window.PRE_EVT=e?decodeURIComponent(e[1]):null;list();wx();}}catch(e){}
 </script></body></html>
